@@ -133,12 +133,26 @@ describe('opening a compact authored project', () => {
     ]);
   });
 
+  it('shows an authored annotation that says everything but `visible`', () => {
+    const [annotation] = open({
+      version: 1,
+      annotations: [{ id: 'box', kind: 'rectangle', style: { fillColor: '#123456' }, position: { x: 1, y: 2 } }],
+    }).annotations;
+    expect(annotation).toMatchObject({ id: 'box', visible: true, position: { x: 1, y: 2 }, style: { fillColor: '#123456', strokeWidth: 2 } });
+  });
+
   it('refuses a malformed document with messages that name the field', () => {
     expect(() => open({ version: 1, layers: [{ name: 'Empty' }] })).toThrow(/layers\[0\]\.data: is required/);
   });
 });
 
 describe('opening a project the app saved', () => {
+  it('keeps the circles of a proportional legend', () => {
+    const symbol = { kind: 'circle', color: '#34c759', radius: 8, maxRadius: 20 };
+    const saved = open({ version: 1, annotations: [{ kind: 'legend', title: 'Pop', entries: [{ label: '1 M', swatchColor: '#34c759', visible: true, symbol }] }] });
+    expect(open(JSON.parse(serializeProject(saved))).annotations[0]).toMatchObject({ entries: [{ symbol }] });
+  });
+
   it('leaves it byte-for-byte unchanged and records no hints', () => {
     const saved = createEmptyProject('Saved');
     saved.mode = 'editing';

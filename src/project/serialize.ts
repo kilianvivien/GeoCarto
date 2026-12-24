@@ -217,6 +217,14 @@ function validateProject(value: unknown): asserts value is CartoProject {
               pinIcon: typeof symbol.pinIcon === 'string' ? symbol.pinIcon : DEFAULT_ANNOTATION_STYLE.pinIcon,
             };
             break;
+          case 'circle':
+            entry.symbol = {
+              kind: 'circle',
+              color: typeof symbol.color === 'string' ? symbol.color : swatchColor,
+              radius: finiteNumber(symbol.radius, 5),
+              maxRadius: finiteNumber(symbol.maxRadius, finiteNumber(symbol.radius, 5)),
+            };
+            break;
           default:
             entry.symbol = { kind: 'fill', ...fillStyle };
         }

@@ -31,7 +31,10 @@ export function MapView() {
   const locale = useLocale((s) => s.locale);
   const isStaticBasemap = basemap.kind === 'static';
   const isEmptyBasemap = basemap.kind === 'empty';
-  const hidesMapCanvas = isStaticBasemap || isEmptyBasemap;
+  // An empty basemap still shows the imported data layers, which exports include.
+  const hasLayers = useDocumentStore((s) => s.project.layers.length > 0);
+  const fixedCamera = isStaticBasemap || isEmptyBasemap;
+  const hidesMapCanvas = isStaticBasemap || (isEmptyBasemap && !hasLayers);
 
   useEffect(() => {
     if (basemap.kind === 'pmtiles-file' && !isTauri()) {
@@ -139,7 +142,7 @@ export function MapView() {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const enabled = mode === 'mapSetup' && !hidesMapCanvas;
+    const enabled = mode === 'mapSetup' && !fixedCamera;
     const controls = [
       map.dragPan,
       map.scrollZoom,
@@ -153,7 +156,7 @@ export function MapView() {
       if (enabled) control.enable();
       else control.disable();
     }
-  }, [hidesMapCanvas, mode]);
+  }, [fixedCamera, mode]);
 
   useEffect(() => {
     const map = mapRef.current;

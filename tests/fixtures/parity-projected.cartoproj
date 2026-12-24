@@ -1,0 +1,60 @@
+{
+ "version": 1,
+ "mode": "editing",
+ "meta": {
+  "name": "Parity projected",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+ },
+ "viewport": {
+  "center": [
+   2.35,
+   48.85
+  ],
+  "zoom": 10,
+  "bearing": 0,
+  "pitch": 0
+ },
+ "exportFrame": {
+  "width": 888,
+  "height": 666,
+  "ppi": 96,
+  "dpiScale": 1,
+  "margin": 0,
+  "background": "white",
+  "preset": "custom"
+ },
+ "basemap": {
+  "kind": "empty",
+  "name": "Empty",
+  "attribution": ""
+ },
+ "engine": "projected",
+ "projection": {
+  "id": "equal-earth",
+  "rotateLambda": 0,
+  "scale": 160,
+  "center": [
+   444,
+   333
+  ]
+ },
+ "layers": [],
+ "annotations": [
+  {
+   "id": "graticule",
+   "kind": "graticule",
+   "name": "graticule",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "style": {
+    "strokeColor": "#007aff",
+    "strokeWidth": 1
+   },
+   "intervalDeg": 30
+  }
+ ]
+}

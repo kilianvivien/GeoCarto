@@ -114,7 +114,14 @@ function normalizeLayer(raw: unknown, index: number): unknown {
 function normalizeAnnotation(raw: unknown, layers: GeoJsonLayer[], hints: AuthoringHints): unknown {
   if (!isObject(raw) || typeof raw.kind !== 'string') return raw;
   // As with layers: a complete, app-saved annotation is left exactly as it is.
-  const saved = typeof raw.id === 'string' && isObject(raw.style) && isObject(raw.position) && raw.place === undefined;
+  // (`visible` is what tells it apart from an authored one that has the rest:
+  // without it the object would open hidden.)
+  const saved =
+    typeof raw.id === 'string' &&
+    typeof raw.visible === 'boolean' &&
+    isObject(raw.style) &&
+    isObject(raw.position) &&
+    raw.place === undefined;
   if (saved && !(raw.kind === 'legend' && !Array.isArray(raw.entries))) return raw;
   const { place, ...given } = raw;
   const geoAnchor = Array.isArray(given.geoAnchor) ? (given.geoAnchor as [number, number]) : null;

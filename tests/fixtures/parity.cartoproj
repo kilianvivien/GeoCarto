@@ -1,0 +1,535 @@
+{
+ "version": 1,
+ "mode": "editing",
+ "meta": {
+  "name": "Parity",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+ },
+ "viewport": {
+  "center": [
+   2.35,
+   48.85
+  ],
+  "zoom": 10,
+  "bearing": 0,
+  "pitch": 0
+ },
+ "exportFrame": {
+  "width": 888,
+  "height": 666,
+  "ppi": 96,
+  "dpiScale": 1,
+  "margin": 0,
+  "background": "white",
+  "preset": "custom"
+ },
+ "basemap": {
+  "kind": "empty",
+  "name": "Empty",
+  "attribution": ""
+ },
+ "layers": [
+  {
+   "id": "areas",
+   "name": "Areas",
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "type": "Feature",
+      "properties": {
+       "name": "East"
+      },
+      "geometry": {
+       "type": "Polygon",
+       "coordinates": [
+        [
+         [
+          2.569727,
+          48.833279
+         ],
+         [
+          2.638391,
+          48.833279
+         ],
+         [
+          2.638391,
+          48.792584
+         ],
+         [
+          2.569727,
+          48.792584
+         ],
+         [
+          2.569727,
+          48.833279
+         ]
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "style": {
+    "fillColor": "#34c759",
+    "fillOpacity": 0.5,
+    "strokeColor": "#0f172a",
+    "strokeWidth": 2,
+    "fillPattern": "diagonal",
+    "hatchColor": "#0f172a",
+    "hatchSpacing": 10
+   }
+  }
+ ],
+ "annotations": [
+  {
+   "id": "rectangle",
+   "kind": "rectangle",
+   "name": "rectangle",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 24,
+    "y": 38
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "fillColor": "#ffcc00",
+    "fillPattern": "diagonal",
+    "strokeColor": "#0f172a",
+    "strokeWidth": 3,
+    "haloColor": "#34c759",
+    "haloWidth": 4
+   },
+   "width": 100,
+   "height": 90,
+   "cornerRadius": 12
+  },
+  {
+   "id": "ellipse",
+   "kind": "ellipse",
+   "name": "ellipse",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 218,
+    "y": 80
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "fillColor": "#ff9500",
+    "strokeWidth": 2,
+    "shadowColor": "#000000",
+    "shadowBlur": 8,
+    "shadowOffsetX": 6,
+    "shadowOffsetY": 6
+   },
+   "radiusX": 50,
+   "radiusY": 34,
+   "opacity": 0.85
+  },
+  {
+   "id": "line",
+   "kind": "line",
+   "name": "line",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 316,
+    "y": 40
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "strokeWidth": 4,
+    "strokePattern": "dashed"
+   },
+   "points": [
+    0,
+    0,
+    40,
+    70,
+    105,
+    20
+   ]
+  },
+  {
+   "id": "arrow",
+   "kind": "arrow",
+   "name": "arrow",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 464,
+    "y": 120
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "strokeWidth": 4,
+    "strokeColor": "#af52de"
+   },
+   "points": [
+    0,
+    0,
+    50,
+    -60,
+    105,
+    -80
+   ]
+  },
+  {
+   "id": "polygon",
+   "kind": "polygon",
+   "name": "polygon",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 616,
+    "y": 34
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "fillColor": "#5ac8fa",
+    "fillPattern": "dots",
+    "strokeWidth": 2
+   },
+   "points": [
+    0,
+    30,
+    50,
+    0,
+    100,
+    30,
+    80,
+    95,
+    20,
+    95
+   ],
+   "closed": true,
+   "rotation": 6
+  },
+  {
+   "id": "brush",
+   "kind": "line",
+   "name": "brush",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 758,
+    "y": 50
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "strokeWidth": 9,
+    "strokeColor": "#ff3b30",
+    "brushPreset": "marker"
+   },
+   "lineRole": "brush",
+   "points": [
+    0,
+    0,
+    25,
+    45,
+    50,
+    10,
+    75,
+    60,
+    110,
+    20
+   ],
+   "pressures": [
+    0.2,
+    0.5,
+    0.9,
+    0.7,
+    0.3
+   ]
+  },
+  {
+   "id": "pin",
+   "kind": "pin",
+   "name": "pin",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 36,
+    "y": 246
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "pinColor": "#ff3b30",
+    "pinIcon": "dot",
+    "textSize": 16
+   },
+   "label": "Depot",
+   "size": 26
+  },
+  {
+   "id": "pin-star",
+   "kind": "pin",
+   "name": "pin-star",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 184,
+    "y": 246
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "pinColor": "#007aff",
+    "pinIcon": "star",
+    "textSize": 16
+   },
+   "label": "Port",
+   "size": 30
+  },
+  {
+   "id": "pin-flag",
+   "kind": "pin",
+   "name": "pin-flag",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 332,
+    "y": 246
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "pinColor": "#34c759",
+    "pinIcon": "flag",
+    "textSize": 16
+   },
+   "label": "Site",
+   "size": 30
+  },
+  {
+   "id": "text",
+   "kind": "text",
+   "name": "text",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 8,
+    "y": 528
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 16
+   },
+   "text": "A long note that has to wrap in its box\nand a second line",
+   "width": 130
+  },
+  {
+   "id": "measurement",
+   "kind": "measurement",
+   "name": "measurement",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 464,
+    "y": 216
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "strokeWidth": 2,
+    "textSize": 14
+   },
+   "points": [
+    0,
+    0,
+    50,
+    50
+   ],
+   "geoPoints": [
+    [
+     2.363733,
+     48.902837
+    ],
+    [
+     2.398065,
+     48.880264
+    ]
+   ],
+   "unitSystem": "metric"
+  },
+  {
+   "id": "image",
+   "kind": "image",
+   "name": "image",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 626,
+    "y": 209
+   },
+   "style": {
+    "fontFamily": "Arial"
+   },
+   "width": 80,
+   "height": 80,
+   "naturalWidth": 16,
+   "naturalHeight": 16,
+   "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg=="
+  },
+  {
+   "id": "legend",
+   "kind": "legend",
+   "name": "legend",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 746,
+    "y": 178
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 12,
+    "fillColor": "#ffffff",
+    "strokeColor": "#c7c7cc",
+    "strokeWidth": 1
+   },
+   "title": "Key",
+   "width": 134,
+   "entries": [
+    {
+     "label": "Hatched",
+     "swatchColor": "#ffcc00",
+     "visible": true,
+     "symbol": {
+      "kind": "fill",
+      "fillColor": "#ffcc00",
+      "fillPattern": "crosshatch",
+      "hatchColor": "#0f172a",
+      "hatchSpacing": 5
+     }
+    },
+    {
+     "label": "Route",
+     "swatchColor": "#007aff",
+     "visible": true,
+     "symbol": {
+      "kind": "line",
+      "strokeColor": "#007aff",
+      "strokeWidth": 3,
+      "strokePattern": "dashed"
+     }
+    },
+    {
+     "label": "Port",
+     "swatchColor": "#ff3b30",
+     "visible": true,
+     "symbol": {
+      "kind": "pin",
+      "pinColor": "#ff3b30",
+      "pinIcon": "star"
+     }
+    },
+    {
+     "label": "100 t",
+     "swatchColor": "#34c759",
+     "visible": true,
+     "symbol": {
+      "kind": "circle",
+      "color": "#34c759",
+      "radius": 8,
+      "maxRadius": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "kind": "comment",
+   "name": "comment",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 60,
+    "y": 402
+   },
+   "style": {
+    "fontFamily": "Arial"
+   },
+   "text": "Editor only",
+   "author": null,
+   "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+   "id": "titleblock",
+   "kind": "titleblock",
+   "name": "titleblock",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 156,
+    "y": 372
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 16
+   },
+   "title": "Harvest",
+   "subtitle": "Wheat, 2025",
+   "width": 134
+  },
+  {
+   "id": "brush-highlighter",
+   "kind": "line",
+   "name": "brush-highlighter",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 314,
+    "y": 392
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "strokeWidth": 5,
+    "strokeColor": "#34c759",
+    "brushPreset": "highlighter"
+   },
+   "lineRole": "brush",
+   "points": [
+    0,
+    0,
+    30,
+    30,
+    60,
+    5,
+    110,
+    25
+   ]
+  },
+  {
+   "id": "sourcecredit",
+   "kind": "sourcecredit",
+   "name": "sourcecredit",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 452,
+    "y": 548
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 12
+   },
+   "text": "Source: Agreste, municipal survey of 2025",
+   "width": 130
+  },
+  {
+   "id": "scalebar",
+   "kind": "scalebar",
+   "name": "scalebar",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 460,
+    "y": 402
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 13
+   },
+   "unitSystem": "metric",
+   "maxWidth": 110
+  },
+  {
+   "id": "northarrow",
+   "kind": "northarrow",
+   "name": "northarrow",
+   "anchorMode": "canvas",
+   "position": {
+    "x": 637,
+    "y": 392
+   },
+   "style": {
+    "fontFamily": "Arial",
+    "textSize": 15
+   },
+   "size": 56
+  }
+ ]
+}
