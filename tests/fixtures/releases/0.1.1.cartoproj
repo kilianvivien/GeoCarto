@@ -1,0 +1,1071 @@
+{
+  "version": 1,
+  "mode": "editing",
+  "meta": {
+    "name": "Saved by 0.1.1",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "viewport": {
+    "center": [
+      2.35,
+      47
+    ],
+    "zoom": 6,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "exportFrame": {
+    "width": 1600,
+    "height": 1200,
+    "preset": "4-3",
+    "margin": 0,
+    "background": "white",
+    "dpiScale": 1
+  },
+  "basemap": {
+    "kind": "static",
+    "name": "Scan",
+    "mediaType": "image",
+    "mimeType": "image/png",
+    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg==",
+    "attribution": "Archive"
+  },
+  "lockedMapView": {
+    "viewport": {
+      "center": [
+        2.35,
+        47
+      ],
+      "zoom": 6,
+      "bearing": 0,
+      "pitch": 0
+    },
+    "exportFrame": {
+      "width": 1600,
+      "height": 1200
+    },
+    "basemap": {
+      "kind": "static",
+      "name": "Scan",
+      "mediaType": "image",
+      "mimeType": "image/png",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg==",
+      "attribution": "Archive"
+    },
+    "lockedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "layers": [
+    {
+      "id": "22118af1-6c92-43e4-94eb-69a565f2355e",
+      "kind": "geojson",
+      "name": "Areas",
+      "visible": true,
+      "locked": false,
+      "geometry": "polygon",
+      "featureCount": 3,
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "West",
+              "pop": 120
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    1,
+                    46
+                  ],
+                  [
+                    2,
+                    46
+                  ],
+                  [
+                    2,
+                    47
+                  ],
+                  [
+                    1,
+                    47
+                  ],
+                  [
+                    1,
+                    46
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "Centre",
+              "pop": 340
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    2,
+                    46
+                  ],
+                  [
+                    3,
+                    46
+                  ],
+                  [
+                    3,
+                    47
+                  ],
+                  [
+                    2,
+                    47
+                  ],
+                  [
+                    2,
+                    46
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "East",
+              "pop": 910
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    3,
+                    46
+                  ],
+                  [
+                    4,
+                    46
+                  ],
+                  [
+                    4,
+                    47
+                  ],
+                  [
+                    3,
+                    47
+                  ],
+                  [
+                    3,
+                    46
+                  ]
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "style": {
+        "fillColor": "#007aff",
+        "fillOpacity": 0.25,
+        "featureFillColors": {},
+        "featureFillStyles": {},
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#007aff",
+        "strokeWidth": 1.5,
+        "pointColor": "#007aff",
+        "pointRadius": 5,
+        "showPoints": false
+      }
+    },
+    {
+      "id": "layer-copy",
+      "kind": "geojson",
+      "name": "Areas outline",
+      "visible": true,
+      "locked": false,
+      "geometry": "polygon",
+      "featureCount": 3,
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "West",
+              "pop": 120
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    1,
+                    46
+                  ],
+                  [
+                    2,
+                    46
+                  ],
+                  [
+                    2,
+                    47
+                  ],
+                  [
+                    1,
+                    47
+                  ],
+                  [
+                    1,
+                    46
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "Centre",
+              "pop": 340
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    2,
+                    46
+                  ],
+                  [
+                    3,
+                    46
+                  ],
+                  [
+                    3,
+                    47
+                  ],
+                  [
+                    2,
+                    47
+                  ],
+                  [
+                    2,
+                    46
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "East",
+              "pop": 910
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    3,
+                    46
+                  ],
+                  [
+                    4,
+                    46
+                  ],
+                  [
+                    4,
+                    47
+                  ],
+                  [
+                    3,
+                    47
+                  ],
+                  [
+                    3,
+                    46
+                  ]
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "style": {
+        "fillColor": "#007aff",
+        "fillOpacity": 0,
+        "featureFillColors": {},
+        "featureFillStyles": {},
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#007aff",
+        "strokeWidth": 3,
+        "pointColor": "#007aff",
+        "pointRadius": 5,
+        "showPoints": false
+      }
+    },
+    {
+      "id": "799a2268-58b1-4380-ba20-09b9ca6ea9be",
+      "kind": "geojson",
+      "name": "Towns",
+      "visible": true,
+      "locked": false,
+      "geometry": "point",
+      "featureCount": 2,
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "Paris",
+              "pop": 2100
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                2.35,
+                48.85
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "name": "Lyon",
+              "pop": 520
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                4.83,
+                45.76
+              ]
+            }
+          }
+        ]
+      },
+      "style": {
+        "fillColor": "#007aff",
+        "fillOpacity": 0.25,
+        "featureFillColors": {},
+        "featureFillStyles": {},
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#007aff",
+        "strokeWidth": 1.5,
+        "pointColor": "#007aff",
+        "pointRadius": 5,
+        "showPoints": true
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "b06afdc9-dcd7-46b8-a003-7fe0d185b791",
+      "kind": "rectangle",
+      "name": "Rectangle",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 40,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "width": 160,
+      "height": 96,
+      "cornerRadius": 10,
+      "groupId": "group-1"
+    },
+    {
+      "id": "cafd7969-6f10-4dc8-86ba-5690a84d0edd",
+      "kind": "ellipse",
+      "name": "Ellipse",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 240,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "radiusX": 76,
+      "radiusY": 48,
+      "groupId": "group-1"
+    },
+    {
+      "id": "57a6ffaa-d703-4cfc-a2fc-a41430677411",
+      "kind": "line",
+      "name": "Line",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 440,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "points": [
+        0,
+        0,
+        140,
+        0
+      ]
+    },
+    {
+      "id": "b0ba1e5f-6be2-44f2-85d9-c57ea5367f56",
+      "kind": "arrow",
+      "name": "Arrow",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 640,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "points": [
+        0,
+        0,
+        150,
+        0
+      ]
+    },
+    {
+      "id": "07b89ff7-aa7c-4156-9410-e5b2ce05c998",
+      "kind": "polygon",
+      "name": "Polygon",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 840,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "points": [
+        0,
+        -58,
+        55,
+        40,
+        -55,
+        40
+      ],
+      "closed": true
+    },
+    {
+      "id": "bec3b303-82c0-44f5-a589-a251cab16e92",
+      "kind": "pin",
+      "name": "Pin",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "map",
+      "position": {
+        "x": 40,
+        "y": 240
+      },
+      "geoAnchor": [
+        2.35,
+        48.85
+      ],
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "label": "Place",
+      "size": 28
+    },
+    {
+      "id": "ebb5283b-af24-4cb3-83b9-885ccce34e78",
+      "kind": "text",
+      "name": "Text",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 240,
+        "y": 240
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "text": "Label",
+      "width": 180
+    },
+    {
+      "id": "b77e957f-2e2e-4ae0-b085-8cc565a4edcc",
+      "kind": "measurement",
+      "name": "Measurement",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 440,
+        "y": 240
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "points": [
+        0,
+        0,
+        120,
+        0
+      ],
+      "geoPoints": [],
+      "unitSystem": "metric"
+    },
+    {
+      "id": "6b4c5e9c-bdd4-4efa-a13f-0a36fb4be041",
+      "kind": "image",
+      "name": "Image",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 640,
+        "y": 240
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg==",
+      "width": 80,
+      "height": 80,
+      "naturalWidth": 16,
+      "naturalHeight": 16
+    },
+    {
+      "id": "928ecd36-4634-47d4-a129-5a8740d68a4e",
+      "kind": "legend",
+      "name": "Legend",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 840,
+        "y": 240
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "title": "Legend",
+      "entries": [
+        {
+          "label": "Sample entry",
+          "swatchColor": "#007aff",
+          "fillStyle": {
+            "fillColor": "#007aff",
+            "fillPattern": "none",
+            "hatchColor": "#0f172a",
+            "hatchSpacing": 10
+          },
+          "visible": true
+        },
+        {
+          "label": "Another entry",
+          "swatchColor": "#ff9500",
+          "fillStyle": {
+            "fillColor": "#ff9500",
+            "fillPattern": "none",
+            "hatchColor": "#0f172a",
+            "hatchSpacing": 10
+          },
+          "visible": true
+        }
+      ],
+      "width": 200
+    },
+    {
+      "id": "45858a0a-913c-40cd-9a04-a5af96046249",
+      "kind": "comment",
+      "name": "Comment",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 40,
+        "y": 440
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "text": "",
+      "author": null,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cdee5dbf-a81c-4f9f-8ce2-5f920afc9c76",
+      "kind": "titleblock",
+      "name": "Title block",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 240,
+        "y": 440
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "title": "Map title",
+      "subtitle": "Subtitle or description",
+      "width": 320
+    },
+    {
+      "id": "a1b07f8f-8547-40de-8c89-a2b0708ff438",
+      "kind": "sourcecredit",
+      "name": "Source credit",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 440,
+        "y": 440
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "text": "Source: …",
+      "width": 280
+    },
+    {
+      "id": "d1c93309-c0e9-4a4c-b7aa-97b708b6ce17",
+      "kind": "scalebar",
+      "name": "Scale bar",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 640,
+        "y": 440
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "unitSystem": "metric",
+      "maxWidth": 140
+    },
+    {
+      "id": "b920eefb-4fc5-409d-ab71-1b0bf93f2c8e",
+      "kind": "northarrow",
+      "name": "North arrow",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 840,
+        "y": 440
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "size": 48
+    },
+    {
+      "id": "image-copy",
+      "kind": "image",
+      "name": "Image",
+      "visible": true,
+      "locked": false,
+      "anchorMode": "canvas",
+      "position": {
+        "x": 900,
+        "y": 40
+      },
+      "geoAnchor": null,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fillColor": "#007aff",
+        "fillPattern": "none",
+        "hatchColor": "#0f172a",
+        "hatchSpacing": 10,
+        "strokeColor": "#0f172a",
+        "strokeWidth": 2,
+        "strokePattern": "solid",
+        "textColor": "#111827",
+        "textSize": 18,
+        "fontFamily": "Inter",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "haloColor": "#ffffff",
+        "haloWidth": 0,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0,
+        "blendMode": "normal",
+        "brushPreset": "round"
+      },
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg==",
+      "width": 80,
+      "height": 80,
+      "naturalWidth": 16,
+      "naturalHeight": 16
+    }
+  ],
+  "annotationGroups": [
+    {
+      "id": "group-1",
+      "name": "Pair",
+      "locked": false,
+      "annotationIds": [
+        "b06afdc9-dcd7-46b8-a003-7fe0d185b791",
+        "cafd7969-6f10-4dc8-86ba-5690a84d0edd"
+      ]
+    }
+  ]
+}
