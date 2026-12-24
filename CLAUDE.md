@@ -19,6 +19,9 @@ A visual-first cartography app — an open-canvas map editor for editorial and c
 - `npm run format` — Prettier
 - `npm test` — Vitest unit tests
 - `npm run test:e2e` — Playwright e2e tests
+- `npm run test:prod` — smoke tests of the production build (run `npm run build` first)
+- `npm run bundle-budget` — size limits for startup, lazy features, and the HTML runtime
+- `npm run bench` — benchmarks; see `tests/bench/README.md`
 
 ## Layout
 
@@ -32,6 +35,10 @@ The `@/` alias maps to `src/`.
 
 - The project document (`.cartoproj`) is the source of truth. MapLibre, Konva, and
   export code render from this model — they do not own independent state.
+- French lives in `src/i18n/fr.ts` and loads on demand; add every string to it and to
+  `locales.ts`.
+- `tests/e2e/parity-tolerances.json` records how far each export strays from the editor,
+  per annotation kind. Lower the numbers, never raise them to get a change through.
 - Web Mercator only for now. Non-GeoJSON import stays behind its milestone gate.
 - The app ships as both a web build and a Tauri 2 desktop app (`src-tauri/`). The
   web build must keep full feature parity — every desktop-specific path is additive

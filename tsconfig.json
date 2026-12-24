@@ -26,5 +26,5 @@
 
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "playwright.prod.config.ts"]
+  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "playwright.prod.config.ts", "playwright.bench.config.ts"]
 }

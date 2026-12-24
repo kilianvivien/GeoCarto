@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:prod": "playwright test --config playwright.prod.config.ts",
+    "bench": "vite build --mode bench --outDir node_modules/.cache/bench && playwright test --config playwright.bench.config.ts",
     "test:e2e:visual": "RUN_VISUAL_DIFF=1 playwright test export-visual-diff.spec.ts",
     "fixtures:large": "node scripts/generate-large-fixture.mjs",
     "bundle-budget": "node scripts/check-bundle-budget.mjs",

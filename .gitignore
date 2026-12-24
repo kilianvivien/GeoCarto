@@ -13,6 +13,7 @@ src-tauri/gen/
 coverage/
 playwright-report/
 test-results/
+bench-results/
 
 # environment / local
 *.local
