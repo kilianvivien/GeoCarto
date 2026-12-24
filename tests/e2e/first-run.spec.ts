@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { expectNoConsoleErrors } from './helpers';
 
 test('first run: shell, basemap, and navigation', async ({ page }) => {

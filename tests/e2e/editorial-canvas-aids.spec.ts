@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { clickAnnotationStage, expectNoConsoleErrors, lockMap } from './helpers';
 
 async function chooseTool(page: import('@playwright/test').Page, name: string) {

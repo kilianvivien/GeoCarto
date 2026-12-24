@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { disableFileSystemAccess, expectNoConsoleErrors } from './helpers';
 
 const EXAMPLE = resolve(process.cwd(), 'skills/geocarto-maps/examples/minimal.cartoproj');

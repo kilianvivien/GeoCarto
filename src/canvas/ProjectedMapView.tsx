@@ -119,6 +119,23 @@ export function ProjectedMapView() {
     return () => useMapInstance.getState().setProjection(null);
   }, [projectionConfig]);
 
+  // Registered natively: React attaches wheel handlers as passive, which would
+  // let the page scroll or zoom along with the map.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const onWheel = (event: WheelEvent) => {
+      const config = configRef.current;
+      if (!config) return;
+      event.preventDefault();
+      const scale = Math.max(40, Math.min(2000, config.scale * Math.exp(-event.deltaY * 0.0015)));
+      hintHistoryLabel('Scale projection');
+      useDocumentStore.getState().setProjectionConfig({ scale });
+    };
+    container.addEventListener('wheel', onWheel, { passive: false });
+    return () => container.removeEventListener('wheel', onWheel);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     void Promise.all([loadNaturalEarthLand(), loadNaturalEarthCountries()]).then(([land, countries]) => {
@@ -200,14 +217,6 @@ export function ProjectedMapView() {
         pointersRef.current.delete(event.pointerId);
         if (pointersRef.current.size < 2) pinchDistanceRef.current = null;
         dragRef.current = null;
-      }}
-      onWheel={(event) => {
-        const config = configRef.current;
-        if (!config) return;
-        event.preventDefault();
-        const scale = Math.max(40, Math.min(2000, config.scale * Math.exp(-event.deltaY * 0.0015)));
-        hintHistoryLabel('Scale projection');
-        useDocumentStore.getState().setProjectionConfig({ scale });
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />

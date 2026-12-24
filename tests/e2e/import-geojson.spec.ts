@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { dropGeoJsonFixture, importGeoJsonFixture, lockMap } from './helpers';
 
 test('import a GeoJSON file via the picker', async ({ page }) => {

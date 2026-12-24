@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { disableFileSystemAccess, importGeoJsonFixture, lockMap, openProjectFixture } from './helpers';
 
 function pngDimensions(buffer: Buffer) {

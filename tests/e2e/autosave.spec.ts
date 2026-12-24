@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFixture } from './helpers';
 
 async function seedAutosave(page: import('@playwright/test').Page) {

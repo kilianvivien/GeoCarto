@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { clickAnnotationStage, disableFileSystemAccess, expectNoConsoleErrors } from './helpers';
 
 async function chooseTool(page: import('@playwright/test').Page, name: string) {
@@ -32,14 +32,16 @@ test('switch to a projected engine, pick Robinson, add a pin, and export SVG+PNG
   const projectedView = page.getByTestId('projected-map-view');
   const projectedBox = await projectedView.boundingBox();
   expect(projectedBox).not.toBeNull();
-  await page.mouse.move(projectedBox!.x + projectedBox!.width / 2, projectedBox!.y + projectedBox!.height / 2);
+  // The setup panel covers the middle of the map: start on the bare strip beside it.
+  const start = { x: projectedBox!.x + 12, y: projectedBox!.y + projectedBox!.height / 2 };
+  await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(projectedBox!.x + projectedBox!.width / 2 + 60, projectedBox!.y + projectedBox!.height / 2);
+  await page.mouse.move(start.x + 60, start.y);
   await page.mouse.up();
   await expect(centerLongitude).not.toHaveValue('-30');
   const scaleInput = page.getByLabel('Scale', { exact: true });
   const scaleBefore = await scaleInput.inputValue();
-  await projectedView.hover();
+  await page.mouse.move(start.x, start.y);
   await page.mouse.wheel(0, -120);
   await expect(scaleInput).not.toHaveValue(scaleBefore);
 
