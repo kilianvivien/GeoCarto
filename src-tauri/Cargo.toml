@@ -4,7 +4,7 @@ version = "0.4.0"
 description = "GeoCarto — a visual-first cartography app"
 authors = ["Kilian Vivien"]
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.94"
 
 # The library is what Tauri's mobile/desktop entrypoints link against; main.rs
 # is a thin shim that calls into it. Keeping the logic in a lib lets the same

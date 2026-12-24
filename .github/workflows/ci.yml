@@ -1,45 +1,129 @@
 name: CI
 
-# Temporarily disabled: keep manual dispatch available while CI is paused.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A new push to a pull request makes the previous run pointless; runs on main all finish.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  quality:
-    name: Quality Gates
+  static:
+    name: Lint, types, advisories
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --audit-level=moderate
 
-      - name: Install dependencies
-        run: npm ci
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Runs the whole suite; coverage is reported from the same run.
+      - run: npm run test:coverage
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+  build:
+    name: Build, budgets, production smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run bundle-budget
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:prod
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-prod
+          path: playwright-report
+          retention-days: 7
 
-      - name: Lint
-        run: npm run lint
+  e2e:
+    name: Playwright ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report
+          retention-days: 7
 
-      - name: Typecheck
-        run: npm run typecheck
+  desktop:
+    name: Desktop shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # `macos-private-api` is always compiled in, but only the macOS config
+      # overlay declares it; without this the Linux check refuses to build.
+      TAURI_CONFIG: '{"app":{"macOSPrivateApi":true}}'
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
+        working-directory: .
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+      # The shell embeds the built front end; its content does not matter here.
+      - run: mkdir -p ../dist && touch ../dist/index.html
+      - run: cargo check --locked
 
-      - name: Unit tests
-        run: npm test
-
-      - name: Coverage
-        run: npm run test:coverage
-
-      - name: Playwright
-        run: npm run test:e2e
-
-      - name: Bundle budget
-        run: npm run bundle-budget
+  # One check to require in branch protection, whatever the jobs above become.
+  gate:
+    name: CI passed
+    if: always()
+    needs: [static, unit, build, e2e, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
