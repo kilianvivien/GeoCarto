@@ -5,7 +5,7 @@ import { useEditStore } from '@/state/editStore';
 import { featureFillKey } from '@/layers/geojsonFeatureStyle';
 import { useMapInstance } from './mapInstance';
 import { openFeatureMenuAtPoint } from './openFeatureMenu';
-import { layerIdFromRenderId, layerRenderIds, syncLayersToMap } from './syncLayers';
+import { layerIdFromRenderId, layerRenderIds, layersMissingFromMap, syncLayersToMap } from './syncLayers';
 
 /**
  * Headless renderer: projects the document's imported GeoJSON layers onto the
@@ -39,9 +39,14 @@ export function GeoJsonLayers() {
     };
     apply();
     // A theme-driven setStyle() wipes custom sources — re-add once it reloads.
-    map.on('styledata', apply);
+    // Only then: the sync itself fires `styledata`, so answering every one of
+    // them would keep the map redrawing forever.
+    const restore = () => {
+      if (layersMissingFromMap(map, layersRef.current)) apply();
+    };
+    map.on('styledata', restore);
     return () => {
-      map.off('styledata', apply);
+      map.off('styledata', restore);
       map.off('idle', apply);
     };
   }, [map, layers, selectedFeature, editingLayerId]);

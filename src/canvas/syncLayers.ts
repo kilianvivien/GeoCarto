@@ -441,6 +441,11 @@ function removeLayerGraphics(map: maplibregl.Map, layerId: string): void {
   lastSourceData.delete(layerId);
 }
 
+/** True when a style change dropped layers the document still has. */
+export function layersMissingFromMap(map: maplibregl.Map, layers: GeoJsonLayer[]): boolean {
+  return layers.some((layer) => layer.renderStrategy !== 'heatmap' && !map.getSource(sourceId(layer.id)));
+}
+
 /** Reconcile MapLibre sources/layers with the document's GeoJSON layers. */
 export function syncLayersToMap(
   map: maplibregl.Map,

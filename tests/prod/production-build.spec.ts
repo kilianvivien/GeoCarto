@@ -64,7 +64,7 @@ test('the policy blocks injected scripts', async ({ page }) => {
 test('ships no test hooks', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('application', { name: /geocarto/i })).toBeVisible();
-  expect(await page.evaluate(() => ['__documentStore', '__editStore'].filter((name) => name in window))).toEqual([]);
+  expect(await page.evaluate(() => ['__documentStore', '__editStore', '__mapInstance'].filter((name) => name in window))).toEqual([]);
 });
 
 test('offers to simplify a very detailed import', async ({ page }) => {

@@ -674,8 +674,8 @@ export const useDocumentStore = create<DocumentState>()(
 
 // Expose the document store on `window.__documentStore` so Playwright e2e
 // specs can seed mutations directly (visual diff, history coverage, etc.).
-// Dev server and tests only: the branch is compiled out of production builds.
-if (import.meta.env.DEV && typeof window !== 'undefined') {
+// Dev server, tests, and `npm run bench` only: the branch is compiled out of production builds.
+if ((import.meta.env.DEV || import.meta.env.MODE === 'bench') && typeof window !== 'undefined') {
   (window as unknown as { __documentStore: typeof useDocumentStore }).__documentStore =
     useDocumentStore;
 }

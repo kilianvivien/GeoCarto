@@ -53,6 +53,6 @@ export const useEditStore = create<EditState>((set) => ({
 
 // Exposed for Playwright e2e specs (and manual smoke tests) so edit mode can be
 // driven directly, mirroring `window.__documentStore`. Compiled out of production builds.
-if (import.meta.env.DEV && typeof window !== 'undefined') {
+if ((import.meta.env.DEV || import.meta.env.MODE === 'bench') && typeof window !== 'undefined') {
   (window as unknown as { __editStore: typeof useEditStore }).__editStore = useEditStore;
 }

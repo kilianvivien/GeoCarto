@@ -33,3 +33,9 @@ export const useMapInstance = create<MapInstanceState>((set) => ({
   setProjection: (projection) => set({ projection }),
   setContainerSize: (containerSize) => set({ containerSize }),
 }));
+
+// Lets the benchmark suite wait for what the map really drew. Compiled out of
+// production builds, like the store hooks.
+if ((import.meta.env.DEV || import.meta.env.MODE === 'bench') && typeof window !== 'undefined') {
+  window.__mapInstance = useMapInstance;
+}
