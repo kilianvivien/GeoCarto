@@ -76,14 +76,18 @@ rules + the title bar adapt from there:
   crate's public path) if App Store submission becomes a goal.
 
 - `identifier` is `com.geocarto.app` — change before publishing under another brand.
-- `app.security.csp` is `null` (no enforced CSP) to keep web⇄desktop parity while
-  MapLibre pulls cross-origin tiles/glyphs/sprites and spawns `blob:` workers.
-  Tighten to a scoped policy once the allowed origins are pinned.
-- Capability scopes are deliberately narrow: `fs` is limited to `$HOME/**`
-  (user-chosen save paths) and `http` to
-  `https://data.source.coop/protomaps/openstreetmap/*` (the default basemap
-  archive only). Custom user PMTiles URLs still go through the browser fetch path
-  and work whenever that host serves CORS — same as web.
+- `app.security.csp` is the desktop variant of the policy in
+  [`src/app/csp.ts`](../src/app/csp.ts) (a unit test keeps the two identical). Data
+  may come from any HTTPS host, since styles and PMTiles URLs are the user's to
+  choose, but only scripts bundled with the app run.
+- `fs` has no folder scope: the app reaches only files the user picked in a native
+  dialog or dropped on the window, plus app data. `tauri-plugin-persisted-scope`
+  remembers those between runs. A path that arrives another way (a local basemap
+  named in someone else's project) is confirmed in a dialog first; see
+  [`src/app/fileAccess.ts`](../src/app/fileAccess.ts).
+- `http` (native requests) is limited to the default basemap archive and the
+  Photon geocoder. Custom user PMTiles URLs go through the browser fetch path and
+  work whenever that host serves CORS, same as web.
 
 ## iPad Sidecar / touch input
 

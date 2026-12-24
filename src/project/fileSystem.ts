@@ -1,6 +1,7 @@
 import type { CartoProject } from './cartoproj';
 import type { DocumentFileBinding } from '@/state/documentStore';
 import { deserializeProject, ProjectLoadError, serializeProject } from './serialize';
+import { MAX_PROJECT_BYTES, readTextWithin, requestFileAccess } from '@/app/fileAccess';
 import { basename, isTauri } from '@/app/platform';
 import { translate } from '@/i18n/useLocale';
 
@@ -82,19 +83,35 @@ async function saveProjectViaTauri(
   const { save } = await import('@tauri-apps/plugin-dialog');
   const path = await save({
     defaultPath: suggestedFileName(project),
-    filters: [{ name: translate('file.projectType'), extensions: ['cartoproj'] }],
+    filters: [projectFilter()],
   });
   if (!path) throw new UserCancelledError();
   await writeTextFile(path, contents);
   return { handle: null, path, name: basename(path) };
 }
 
-async function validateDesktopBasemap(project: CartoProject): Promise<void> {
+/**
+ * A project can name a local PMTiles archive the app was never given access to
+ * (it came from another computer, or from a version with wider file access).
+ */
+async function ensureLocalBasemap(project: CartoProject): Promise<void> {
   if (project.basemap.kind !== 'pmtiles-file') return;
-  const { exists } = await import('@tauri-apps/plugin-fs');
-  if (!(await exists(project.basemap.path))) {
-    throw new ProjectLoadError(translate('basemap.localMissing', { path: project.basemap.path }));
-  }
+  const path = await requestFileAccess(project.basemap.path, { name: 'PMTiles', extensions: ['pmtiles'] });
+  if (!path) throw new ProjectLoadError(translate('basemap.localMissing', { path: project.basemap.path }));
+  project.basemap.path = path;
+}
+
+const projectFilter = () => ({ name: translate('file.projectType'), extensions: ['cartoproj'] });
+
+/**
+ * Open a project by path (desktop). A recent project saved by a version that
+ * could read the whole home folder is confirmed once in a native dialog.
+ */
+export async function openProjectAtPath(path: string): Promise<OpenResult> {
+  const granted = (await requestFileAccess(path, projectFilter())) ?? path;
+  const project = deserializeProject(await readTextWithin(granted, MAX_PROJECT_BYTES));
+  await ensureLocalBasemap(project);
+  return { project, file: { handle: null, path: granted, name: basename(granted) } };
 }
 
 /**
@@ -179,14 +196,10 @@ export async function openProjectFromDisk(): Promise<OpenResult> {
     const path = await open({
       multiple: false,
       directory: false,
-      filters: [{ name: translate('file.projectType'), extensions: ['cartoproj'] }],
+      filters: [projectFilter()],
     });
     if (typeof path !== 'string') throw new UserCancelledError();
-    const { readTextFile } = await import('@tauri-apps/plugin-fs');
-    const text = await readTextFile(path);
-    const project = deserializeProject(text);
-    await validateDesktopBasemap(project);
-    return { project, file: { handle: null, path, name: basename(path) } };
+    return openProjectAtPath(path);
   }
 
   if (hasFileSystemAccess()) {

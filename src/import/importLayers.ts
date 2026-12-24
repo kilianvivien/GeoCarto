@@ -1,7 +1,9 @@
 import { useDocumentStore } from '@/state/documentStore';
 import { useNotices } from '@/ui/notices';
 import { translate } from '@/i18n/useLocale';
+import { fileStatus } from '@/app/fileAccess';
 import { basename, isTauri } from '@/app/platform';
+import { reviewHeavyLayer } from './heavyImport';
 import { GeoJsonImportError } from './geojson';
 import { ImportCancelledError } from './importJob';
 import { useImportProgress } from './importProgress';
@@ -10,10 +12,20 @@ import { IMPORT_ACCEPT, formatForFile, importFileToLayers } from './formats';
 const IMPORT_SIZE_GUARDRAIL_MB = 75;
 const IMPORT_SIZE_GUARDRAIL_BYTES = IMPORT_SIZE_GUARDRAIL_MB * 1024 * 1024;
 
+function reportTooLarge(name: string): void {
+  useNotices.getState().push(translate('import.tooLarge', { file: name, limit: IMPORT_SIZE_GUARDRAIL_MB }), 'error');
+}
+
+/** Read picked or dropped files, leaving out oversized ones before they reach memory. */
 export async function nativePathsToFiles(paths: string[]): Promise<File[]> {
   const { readFile } = await import('@tauri-apps/plugin-fs');
   const files: File[] = [];
   for (const path of paths) {
+    const status = await fileStatus(path);
+    if (status.state === 'ok' && status.size > IMPORT_SIZE_GUARDRAIL_BYTES) {
+      reportTooLarge(basename(path));
+      continue;
+    }
     const data = await readFile(path);
     files.push(new File([data], basename(path)));
   }
@@ -37,10 +49,7 @@ export async function importDataFiles(files: File[]): Promise<void> {
   for (const [index, file] of files.entries()) {
     if (controller.signal.aborted) break;
     if (file.size > IMPORT_SIZE_GUARDRAIL_BYTES) {
-      push(
-        translate('import.tooLarge', { file: file.name, limit: IMPORT_SIZE_GUARDRAIL_MB }),
-        'error',
-      );
+      reportTooLarge(file.name);
       continue;
     }
     if (!formatForFile(file)) {
@@ -56,7 +65,9 @@ export async function importDataFiles(files: File[]): Promise<void> {
         onGeocodeProgress: (done, total) =>
           useImportProgress.setState({ current: { ...current, geocoding: { done, total } } }),
       });
-      for (const layer of layers) {
+      for (const imported of layers) {
+        const layer = await reviewHeavyLayer(imported, controller.signal);
+        if (!layer) continue;
         addLayer(layer);
         addedLayers += 1;
         push(translate('import.imported', { layer: layer.name, count: layer.featureCount }));

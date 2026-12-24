@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Clock } from 'lucide-react';
 import { readRecents, forgetRecentProject, type RecentProject } from '@/project/recents';
 import { deserializeProject } from '@/project/serialize';
+import { openProjectAtPath } from '@/project/fileSystem';
 import { openProjectInNewTab } from '@/project/documentFlow';
 import { isTauri } from '@/app/platform';
 import { useNotices } from './notices';
@@ -51,11 +52,9 @@ export function RecentsMenu() {
     setOpen(false);
     if (isTauri() && recent.path) {
       try {
-        const { readTextFile } = await import('@tauri-apps/plugin-fs');
-        const text = await readTextFile(recent.path);
-        const project = deserializeProject(text);
-        openProjectInNewTab(project, { handle: null, path: recent.path, name: recent.name });
-        push(t('toast.openedFile', { name: recent.name }));
+        const { project, file } = await openProjectAtPath(recent.path);
+        openProjectInNewTab(project, file);
+        push(t('toast.openedFile', { name: file.name }));
       } catch (error) {
         // File was moved/deleted on disk — drop it from history.
         await forgetRecentProject(recent.name);

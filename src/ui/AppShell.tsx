@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { isMacOS, isTauri } from '@/app/platform';
+import { useHeavyImport } from '@/import/heavyImport';
 import { useAutosave } from '@/project/autosave';
 import { installHistoryCapture } from '@/state/historyStore';
 import { useDocumentStore } from '@/state/documentStore';
@@ -19,6 +20,7 @@ import { applyAccent } from './accent';
 
 // Loaded on first open: the dialog (and what it pulls in) stays out of the startup bundle.
 const SettingsDialog = lazy(() => import('./SettingsDialog').then((m) => ({ default: m.SettingsDialog })));
+const HeavyImportPrompt = lazy(() => import('./HeavyImportPrompt').then((m) => ({ default: m.HeavyImportPrompt })));
 
 /**
  * Top-level layout: a full-bleed glass window with titlebar / workspace /
@@ -46,6 +48,7 @@ export function AppShell() {
   const closeSettings = useUiStore((s) => s.closeSettingsDialog);
   const commandPaletteOpen = useUiStore((s) => s.commandPaletteOpen);
   const closeCommandPalette = useUiStore((s) => s.closeCommandPalette);
+  const heavyImport = useHeavyImport((s) => s.request !== null);
   const accent = usePreferencesStore((s) => s.accent);
   // Reflect the accent preference into the document's CSS custom properties.
   useEffect(() => applyAccent(accent), [accent]);
@@ -136,6 +139,11 @@ export function AppShell() {
       <Workspace chromeSettling={chromeSettling} />
       <StatusBar />
       <ToastHost />
+      {heavyImport && (
+        <Suspense fallback={null}>
+          <HeavyImportPrompt />
+        </Suspense>
+      )}
       {settingsLoaded && (
         <Suspense fallback={null}>
           <SettingsDialog open={settingsOpen} onClose={closeSettings} />

@@ -1,8 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Core capabilities for the main GeoCarto window: native save/open dialogs and reading/writing project + export files to user-chosen locations under the home directory.",
-  "windows": ["main"],
+  "description": "Core capabilities for the main GeoCarto window: native dialogs, and reading/writing the files the user picked in them or dropped on the window. No folder is open by default; picked files are remembered by the persisted-scope plugin.",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",
@@ -11,20 +13,31 @@
     "dialog:default",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://github.com/*" }]
+      "allow": [
+        {
+          "url": "https://github.com/*"
+        }
+      ]
     },
     "fs:default",
+    "fs:allow-stat",
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
     "fs:allow-read-file",
     "fs:allow-write-file",
-    {
-      "identifier": "fs:scope",
-      "allow": [{ "path": "$HOME" }, { "path": "$HOME/**" }]
-    },
+    "fs:allow-open",
+    "fs:allow-read",
+    "fs:allow-seek",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://data.source.coop/protomaps/openstreetmap/*" }]
+      "allow": [
+        {
+          "url": "https://data.source.coop/protomaps/openstreetmap/*"
+        },
+        {
+          "url": "https://photon.komoot.io/api/*"
+        }
+      ]
     }
   ]
 }

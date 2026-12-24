@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom/vitest';
+import { fr } from '@/i18n/fr';
+import { catalogs } from '@/i18n/useLocale';
+
+// French loads on demand in the app; tests switch to it synchronously.
+catalogs.fr = fr;
 
 // jsdom lacks ResizeObserver — canvas components observe their container size.
 if (typeof globalThis.ResizeObserver !== 'function') {
