@@ -180,7 +180,7 @@ export function normalizeProject(value: Json): void {
   value.viewport = { ...DEFAULT_VIEWPORT, center: [...DEFAULT_VIEWPORT.center], ...viewport };
 
   if (!isObject(value.exportFrame)) {
-    value.exportFrame = { width: 1600, height: 1200, preset: '4-3', margin: 0, background: 'white', dpiScale: 1 };
+    value.exportFrame = { width: 1600, height: 1200, preset: '4-3', margin: 0, background: 'white', dpiScale: 1, ppi: 96 };
   }
 
   if (!isObject(value.basemap)) {

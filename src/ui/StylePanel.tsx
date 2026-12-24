@@ -9,7 +9,8 @@ import {
 } from '@/project/cartoproj';
 import { useDocumentStore } from '@/state/documentStore';
 import { BasemapSublayerToggles } from '@/basemap/BasemapSublayerToggles';
-import { PAGE_PRESETS, PAGE_PRESET_BY_KEY, detectPreset } from '@/export/pagePresets';
+import { MAX_FRAME_PPI, MIN_FRAME_PPI } from '@/export/limits';
+import { PAGE_PRESETS, PAGE_PRESET_BY_KEY, detectPreset, framePageSizeMm, framePpi } from '@/export/pagePresets';
 import { ColorPickerPopover } from './ColorPickerPopover';
 import { useLocale } from '@/i18n/useLocale';
 import type { TranslationKey } from '@/i18n/locales';
@@ -230,6 +231,7 @@ function PageSettings() {
   const {
     setExportFramePreset,
     setExportFrameSize,
+    setExportFramePpi,
     setExportFrameMargin,
     setExportFrameBackground,
     setExportFrameDpiScale,
@@ -315,6 +317,16 @@ function PageSettings() {
           {t('style.swapOrientation')}
         </button>
       </div>
+      {detected === 'custom' && (
+        <Row label={t('style.ppi')}>
+          <NumberInput
+            min={MIN_FRAME_PPI}
+            max={MAX_FRAME_PPI}
+            value={framePpi(exportFrame)}
+            onChange={(event) => setExportFramePpi(Number(event.target.value) || MIN_FRAME_PPI)}
+          />
+        </Row>
+      )}
       <Row label={t('style.marginPx')}>
         <NumberInput
           min={0}
@@ -410,6 +422,8 @@ function PageSettings() {
           width: Math.round(exportFrame.width * dpiScale),
           height: Math.round(exportFrame.height * dpiScale),
         })}
+        <br />
+        {t('style.pageSize', framePageSizeMm(exportFrame))}
       </div>
     </div>
   );

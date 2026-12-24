@@ -1,5 +1,15 @@
 import type { CartoProject } from '@/project/cartoproj';
-import { ExportError, effectiveExportSize, exportRaster, renderBasemapCanvas, type ExportResult } from './raster';
+import {
+  ExportError,
+  assertOutputSize,
+  effectiveExportSize,
+  exportRaster,
+  renderBasemapCanvas,
+  type ExportResult,
+} from './raster';
+import { pdfPageProblem } from './limits';
+import { framePageSizePt } from './pagePresets';
+import { sizeProblemMessage } from './sizeMessages';
 import { translate } from '@/i18n/useLocale';
 import { useMapInstance } from '@/canvas/mapInstance';
 
@@ -24,15 +34,17 @@ export interface PdfExportOptions {
 }
 
 /**
- * Export a print-ready PDF. The page uses points (72 dpi) so the physical
- * size matches the frame's base (1×) pixel dimensions regardless of mode.
+ * Export a print-ready PDF. The page is measured in points (1/72 in) and has the
+ * physical size the frame states through its `ppi`, regardless of mode or scale.
  */
 export async function exportPdf(project: CartoProject, options: PdfExportOptions): Promise<ExportResult> {
-  const { width, height } = effectiveExportSize(project, options.scale);
-  if (width <= 0 || height <= 0) throw new ExportError(translate('errors.invalidDimensions'));
+  // Vector pages ignore the scale: their only raster is the 1× basemap underlay.
+  const { width, height } = effectiveExportSize(project, options.mode === 'vector' ? 1 : options.scale);
+  assertOutputSize(width, height);
+  const pageProblem = pdfPageProblem(project);
+  if (pageProblem) throw new ExportError(sizeProblemMessage(pageProblem));
 
-  const pageW = project.exportFrame.width;
-  const pageH = project.exportFrame.height;
+  const { width: pageW, height: pageH } = framePageSizePt(project.exportFrame);
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({
     orientation: pageW >= pageH ? 'landscape' : 'portrait',
@@ -80,7 +92,12 @@ async function renderVectorPdf(
   // so the SVG exporter emits land + GeoJSON as real paths.
   if (project.engine !== 'projected') {
     const { raster } = splitDataLayers(project, vectorData, useMapInstance.getState().projection);
-    const basemapCanvas = await renderBasemapCanvas(project, pageW, pageH, raster);
+    const basemapCanvas = await renderBasemapCanvas(
+      project,
+      project.exportFrame.width,
+      project.exportFrame.height,
+      raster,
+    );
     doc.addImage(basemapCanvas.toDataURL('image/png'), 'PNG', 0, 0, pageW, pageH, undefined, 'FAST');
   }
   const overlayProject: CartoProject = {

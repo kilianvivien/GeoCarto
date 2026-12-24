@@ -46,6 +46,18 @@ describe('checkProject', () => {
     expect(formatIssues(issues)).toContain('error   viewport.bounds: must be [west, south, east, north]');
   });
 
+  it('warns about a frame that opens but is too large to export', () => {
+    const issues = checkProject({ version: 1, exportFrame: { width: 100_000, height: 1200, dpiScale: 100 } });
+    expect(issues).toEqual([
+      { severity: 'warning', path: 'exportFrame', message: expect.stringContaining('16384 px') },
+    ]);
+    expect(checkProject({ version: 1, exportFrame: { width: 1754, height: 1240, dpiScale: 2, ppi: 150 } })).toEqual([]);
+    expect(checkProject({ version: 1, exportFrame: { width: 1754, height: 1240, ppi: 0 } })[0]).toMatchObject({
+      severity: 'error',
+      path: 'exportFrame.ppi',
+    });
+  });
+
   it('accepts a compact authored map', () => {
     expect(
       checkProject({

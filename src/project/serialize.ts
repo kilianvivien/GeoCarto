@@ -5,9 +5,11 @@ import {
   DEFAULT_GEOJSON_STYLE,
   DEFAULT_PROJECTION_CONFIG,
   type CartoProject,
+  type ExportFrame,
   type ProjectionId,
 } from './cartoproj';
 import { translate } from '@/i18n/useLocale';
+import { framePpi } from '@/export/pagePresets';
 import { normalizeProject } from './normalize';
 import { checkProject, formatIssues } from './schema';
 
@@ -106,6 +108,8 @@ function validateProject(value: unknown): asserts value is CartoProject {
   ) {
     frameRecord.dpiScale = 1;
   }
+  // 0.5.0: the frame states its physical resolution so PDF pages have a real size.
+  frameRecord.ppi = framePpi(frame as unknown as ExportFrame);
 
   if (!('basemap' in value)) value.basemap = { ...DEFAULT_BASEMAP };
   expect(isObject(value.basemap), translate('errors.basemapMissing'));
@@ -228,6 +232,15 @@ export function deserializeProject(json: string): CartoProject {
   } catch (error) {
     throw new ProjectLoadError(translate('errors.invalidJson', { message: (error as Error).message }));
   }
+  return migrateProject(parsed);
+}
+
+/**
+ * Check a parsed document and bring it up to date, in place. Every document
+ * that did not come from this running version goes through here: files, and
+ * autosaved drafts, which may have been written before an app update.
+ */
+export function migrateProject(parsed: unknown): CartoProject {
   // Reject malformed documents with messages that name the offending field,
   // then complete compact (hand- or agent-authored) ones before the migrations.
   const errors = checkProject(parsed).filter((issue) => issue.severity === 'error');

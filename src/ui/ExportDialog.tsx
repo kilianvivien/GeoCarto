@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import type { ExportBackground } from '@/export/raster';
 import type { PageBackground } from '@/project/cartoproj';
+import { MAX_EXPORT_SCALE, MIN_EXPORT_SCALE, outputSizeProblem, pdfPageProblem } from '@/export/limits';
+import { framePageSizeMm } from '@/export/pagePresets';
+import { sizeProblemMessage } from '@/export/sizeMessages';
 import { useDocumentStore } from '@/state/documentStore';
 import { ColorPickerPopover } from './ColorPickerPopover';
 import { useNotices } from './notices';
@@ -66,14 +69,17 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [quality, setQuality] = useState(0.92);
   const [busy, setBusy] = useState(false);
 
-  const scale = Math.max(0.25, Math.min(8, projectScale));
+  const scale = Math.max(MIN_EXPORT_SCALE, Math.min(MAX_EXPORT_SCALE, projectScale));
   const exportBackground: ExportBackground = format === 'jpeg' && background === 'transparent' ? 'white' : background;
   const customBgValue = background === 'white' || background === 'transparent' ? '#cccccc' : background;
   const bgMode: 'white' | 'transparent' | 'custom' =
     background === 'white' ? 'white' : background === 'transparent' ? 'transparent' : 'custom';
 
-  const outW = Math.round(project.exportFrame.width * scale);
-  const outH = Math.round(project.exportFrame.height * scale);
+  // SVG, HTML, and vector PDF are drawn at the frame's own size.
+  const outputScale = format === 'png' || format === 'jpeg' || (format === 'pdf' && pdfMode === 'raster') ? scale : 1;
+  const outW = Math.round(project.exportFrame.width * outputScale);
+  const outH = Math.round(project.exportFrame.height * outputScale);
+  const sizeProblem = outputSizeProblem(outW, outH) ?? (format === 'pdf' ? pdfPageProblem(project) : null);
   const margin = project.exportFrame.margin ?? 0;
 
   const handleExport = async () => {
@@ -349,12 +355,19 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
         <div className="mt-4 flex items-center justify-between rounded-[9px] bg-[var(--hover)] px-3 py-2 text-[11.5px] text-[var(--text-2)]">
           <div className="flex flex-col gap-1">
             <span>{t('export.frame', { width: project.exportFrame.width, height: project.exportFrame.height })}</span>
+            {format === 'pdf' && <span data-testid="export-page-size">{t('export.pageSize', framePageSizeMm(project.exportFrame))}</span>}
             <span>{t('export.marginBackground', { margin, background })}</span>
           </div>
           <span data-testid="export-output-size" className="mono shrink-0 font-semibold text-[var(--text)]">
             {outW} × {outH}
           </span>
         </div>
+
+        {sizeProblem && (
+          <div role="alert" className="mt-3 rounded-[8px] border border-[var(--divider)] bg-[var(--glass-thin)] px-3 py-2 text-[11.5px] text-[var(--text)]">
+            {sizeProblemMessage(sizeProblem)}
+          </div>
+        )}
 
         <div className="mt-3 rounded-[9px] border border-[var(--divider)] bg-[var(--glass-thin)] p-3">
           <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-3)]">
@@ -396,7 +409,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
           <button
             type="button"
             onClick={handleExport}
-            disabled={busy}
+            disabled={busy || sizeProblem !== null}
             className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-on-accent)] transition-[filter] hover:brightness-105 disabled:opacity-60"
           >
             <Download size={13} />

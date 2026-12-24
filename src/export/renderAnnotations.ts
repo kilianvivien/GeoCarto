@@ -611,51 +611,9 @@ function addAnnotation(
       });
       break;
     }
-    case 'comment': {
-      const width = 28;
-      const height = 22;
-      group.add(
-        new Konva.Rect({
-          x: -width / 2,
-          y: -height - 5,
-          width,
-          height,
-          cornerRadius: 7,
-          fill: style.pinColor,
-          stroke: '#ffffff',
-          strokeWidth: 2,
-          shadowColor: 'rgba(0,0,0,0.24)',
-          shadowBlur: 6,
-        }),
-      );
-      group.add(
-        new Konva.Line({
-          points: [-5, -6, 0, 0, 5, -6],
-          closed: true,
-          fill: style.pinColor,
-          stroke: '#ffffff',
-          strokeWidth: 2,
-          lineJoin: 'round',
-        }),
-      );
-      group.add(
-        new Konva.Line({
-          points: [-7, -20, 7, -20],
-          stroke: '#ffffff',
-          strokeWidth: 2,
-          lineCap: 'round',
-        }),
-      );
-      group.add(
-        new Konva.Line({
-          points: [-7, -14, 3, -14],
-          stroke: '#ffffff',
-          strokeWidth: 2,
-          lineCap: 'round',
-        }),
-      );
+    case 'comment':
+      // Review pins are private to the editor and never drawn into an export.
       break;
-    }
     case 'measurement':
       group.add(
         new Konva.Line({

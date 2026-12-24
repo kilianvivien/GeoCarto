@@ -1,3 +1,4 @@
+import { MAX_FRAME_PPI, MIN_FRAME_PPI, outputSizeProblem } from '@/export/limits';
 import { COLOR_RAMPS } from '@/style/ramps';
 
 /**
@@ -315,6 +316,14 @@ export function checkProject(value: unknown): ProjectIssue[] {
     check.number(frame as Json, 'width', 'exportFrame', 1, 100000);
     check.number(frame as Json, 'height', 'exportFrame', 1, 100000);
     check.number(frame as Json, 'dpiScale', 'exportFrame', 0.01, 100);
+    check.number(frame as Json, 'ppi', 'exportFrame', MIN_FRAME_PPI, MAX_FRAME_PPI);
+    // Such files exist and must open; they just cannot be exported as they are.
+    const { width = 1600, height = 1200, dpiScale = 1 } = frame as Json;
+    if (isNumber(width) && isNumber(height) && isNumber(dpiScale)) {
+      const problem = outputSizeProblem(Math.round(width * dpiScale), Math.round(height * dpiScale));
+      if (problem?.code === 'side') check.warn('exportFrame', `is too large to export: no side may exceed ${problem.limit} px (width or height × dpiScale)`);
+      if (problem?.code === 'pixels') check.warn('exportFrame', `is too large to export: the image may not exceed ${problem.limit} pixels in total`);
+    }
   }
 
   const basemap = value.basemap;

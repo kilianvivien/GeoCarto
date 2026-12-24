@@ -19,6 +19,8 @@ import {
   type PagePresetKey,
   type ProjectionConfig,
 } from '@/project/cartoproj';
+import { MAX_FRAME_PPI, MIN_FRAME_PPI } from '@/export/limits';
+import { PAGE_PRESET_BY_KEY, detectPreset } from '@/export/pagePresets';
 import { computeBreaks, scanAttribute } from '@/style/classify';
 import { dataStyleLegendEntries } from '@/style/legendSwatches';
 import type { Viewport } from './viewportStore';
@@ -87,6 +89,8 @@ interface DocumentState {
   setExportFrame: (frame: ExportFrame | { width: number; height: number }) => void;
   setExportFramePreset: (preset: PagePresetKey, dims?: { width: number; height: number }) => void;
   setExportFrameSize: (dims: { width: number; height: number }) => void;
+  /** Physical resolution of the frame: decides the size of a PDF page. */
+  setExportFramePpi: (ppi: number) => void;
   setExportFrameMargin: (margin: number) => void;
   setExportFrameBackground: (background: PageBackground) => void;
   setExportFrameDpiScale: (scale: number) => void;
@@ -220,7 +224,14 @@ export const useDocumentStore = create<DocumentState>()(
     setExportFrame: (frame) =>
       set((state) => {
         // Preserve existing page-settings extras when callers only pass dimensions.
-        state.project.exportFrame = { ...state.project.exportFrame, ...frame };
+        // The preset hint and the resolution follow the new size unless the caller states them.
+        const preset = detectPreset(frame.width, frame.height);
+        state.project.exportFrame = {
+          ...state.project.exportFrame,
+          preset,
+          ...(preset === 'custom' ? {} : { ppi: PAGE_PRESET_BY_KEY[preset].ppi }),
+          ...frame,
+        };
         state.project.meta.updatedAt = new Date().toISOString();
         state.dirty = true;
       }),
@@ -232,6 +243,8 @@ export const useDocumentStore = create<DocumentState>()(
           state.project.exportFrame.width = dims.width;
           state.project.exportFrame.height = dims.height;
         }
+        // "Custom" keeps the current page's resolution as its starting point.
+        if (preset !== 'custom') state.project.exportFrame.ppi = PAGE_PRESET_BY_KEY[preset].ppi;
         state.project.meta.updatedAt = new Date().toISOString();
         state.dirty = true;
       }),
@@ -242,6 +255,14 @@ export const useDocumentStore = create<DocumentState>()(
         state.project.exportFrame.width = dims.width;
         state.project.exportFrame.height = dims.height;
         state.project.exportFrame.preset = 'custom';
+        state.project.meta.updatedAt = new Date().toISOString();
+        state.dirty = true;
+      }),
+
+    setExportFramePpi: (ppi) =>
+      set((state) => {
+        if (!Number.isFinite(ppi)) return;
+        state.project.exportFrame.ppi = Math.min(MAX_FRAME_PPI, Math.max(MIN_FRAME_PPI, ppi));
         state.project.meta.updatedAt = new Date().toISOString();
         state.dirty = true;
       }),
@@ -653,8 +674,8 @@ export const useDocumentStore = create<DocumentState>()(
 
 // Expose the document store on `window.__documentStore` so Playwright e2e
 // specs can seed mutations directly (visual diff, history coverage, etc.).
-// Production users see nothing — the symbol is undocumented and read-only-ish.
-if (typeof window !== 'undefined') {
+// Dev server and tests only: the branch is compiled out of production builds.
+if (import.meta.env.DEV && typeof window !== 'undefined') {
   (window as unknown as { __documentStore: typeof useDocumentStore }).__documentStore =
     useDocumentStore;
 }

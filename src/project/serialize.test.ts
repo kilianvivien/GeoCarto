@@ -126,6 +126,14 @@ describe('serializeProject / deserializeProject', () => {
     expect(restored.layers[0].data.features).toHaveLength(1);
   });
 
+  it('gives documents saved before 0.5.0 the resolution their page size implies', () => {
+    const open = (exportFrame: object) =>
+      deserializeProject(JSON.stringify({ ...createEmptyProject('Old'), exportFrame })).exportFrame.ppi;
+    expect(open({ width: 1754, height: 1240, preset: 'a4-landscape' })).toBe(150);
+    expect(open({ width: 1920, height: 1080, preset: '16-9' })).toBe(96);
+    expect(open({ width: 3000, height: 2000, preset: 'custom', ppi: 300 })).toBe(300);
+  });
+
   it('round-trips a pressure brush stroke', () => {
     const original = createEmptyProject('Sketch');
     const base = rectAnnotation();

@@ -11,6 +11,8 @@ import { drawProjectedScene } from '@/canvas/projectedRender';
 import { buildD3Projection } from '@/projection/projections';
 import { loadNaturalEarthCountries, loadNaturalEarthLand } from '@/basemap/naturalEarthOutlines';
 import type { CartoProject, GeoJsonLayer, PageBackground } from '@/project/cartoproj';
+import { outputSizeProblem } from './limits';
+import { sizeProblemMessage } from './sizeMessages';
 import { renderAnnotationsToCanvas } from './renderAnnotations';
 
 export type ExportFormat = 'png' | 'jpeg';
@@ -30,6 +32,25 @@ export class ExportError extends Error {
     super(message);
     this.name = 'ExportError';
   }
+}
+
+/** Refuse an output size no browser can render, before anything is allocated. */
+export function assertOutputSize(width: number, height: number): void {
+  const problem = outputSizeProblem(width, height);
+  if (problem) throw new ExportError(sizeProblemMessage(problem));
+}
+
+/**
+ * Some devices (iPads above all) allow far smaller canvases than the shared
+ * limit and hand back a blank one without an error. Drawing one pixel in the
+ * far corner and reading it back is the only dependable way to tell.
+ */
+function assertCanvasUsable(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(width - 1, height - 1, 1, 1);
+  const drawn = ctx.getImageData(width - 1, height - 1, 1, 1).data[3] === 255;
+  ctx.clearRect(width - 1, height - 1, 1, 1);
+  if (!drawn) throw new ExportError(translate('errors.exportTooLargeForDevice'));
 }
 
 function fillBackground(ctx: CanvasRenderingContext2D, width: number, height: number, background: ExportBackground): void {
@@ -89,10 +110,13 @@ async function renderMapCanvas(
     // deck.gl heatmap layers render into the same WebGL context, so they're
     // captured by getCanvas() below. Lazy-import keeps deck out of this chunk.
     const { attachHeatmapOverlay } = await import('@/layers/deckHeatmap');
-    const overlay = await attachHeatmapOverlay(map, layers);
-    if (overlay) map.triggerRepaint();
+    await attachHeatmapOverlay(map, layers);
 
-    await new Promise<void>((resolve) => map.once('idle', () => resolve()));
+    // The map may have gone idle during the awaits above, and stays silent once
+    // it has: ask for one more frame so there is always an `idle` to wait for.
+    const idle = new Promise<void>((resolve) => map.once('idle', () => resolve()));
+    map.triggerRepaint();
+    await idle;
 
     const sourceCanvas = map.getCanvas();
     const out = document.createElement('canvas');
@@ -204,6 +228,7 @@ export async function renderBasemapCanvas(
   outH: number,
   layers: GeoJsonLayer[] = project.layers,
 ): Promise<HTMLCanvasElement> {
+  assertOutputSize(outW, outH);
   if (project.engine === 'projected') return renderProjectedBasemapCanvas(project, outW, outH);
   if (project.basemap.kind === 'static') return renderStaticBasemapCanvas(project, outW, outH);
   const { basemapCanvas } = await renderMapCanvas(project, outW, outH, layers);
@@ -229,13 +254,14 @@ function fileNameFor(project: CartoProject, format: ExportFormat): string {
  */
 export async function exportRaster(project: CartoProject, options: ExportOptions): Promise<ExportResult> {
   const { width: outW, height: outH } = effectiveExportSize(project, options.scale);
-  if (outW <= 0 || outH <= 0) throw new ExportError(translate('errors.invalidDimensions'));
+  assertOutputSize(outW, outH);
 
   const target = document.createElement('canvas');
   target.width = outW;
   target.height = outH;
   const ctx = target.getContext('2d');
   if (!ctx) throw new ExportError(translate('errors.no2dContext'));
+  assertCanvasUsable(ctx, outW, outH);
 
   fillBackground(ctx, outW, outH, options.format === 'jpeg' ? 'white' : options.background);
 

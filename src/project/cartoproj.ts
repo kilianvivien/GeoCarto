@@ -608,6 +608,12 @@ export interface ExportFrame {
   background?: PageBackground;
   /** Output multiplier applied to width/height during raster export. */
   dpiScale?: number;
+  /**
+   * Frame pixels per physical inch at 1×: `width / ppi` is the page width in
+   * inches. 150 for the paper presets, 96 for screen formats. Documents saved
+   * before 0.5.0 lack it and get the value their size implies on open.
+   */
+  ppi?: number;
 }
 
 /** The canonical project document — source of truth for all renderers (PRD §3). */
@@ -642,7 +648,7 @@ export function createEmptyProject(name = translate('common.untitled')): CartoPr
     mode: 'mapSetup',
     meta: { name, createdAt: now, updatedAt: now },
     viewport: { ...DEFAULT_VIEWPORT, center: [...DEFAULT_VIEWPORT.center] },
-    exportFrame: { width: 1600, height: 1200, preset: '4-3', margin: 0, background: 'white', dpiScale: 1 },
+    exportFrame: { width: 1600, height: 1200, preset: '4-3', margin: 0, background: 'white', dpiScale: 1, ppi: 96 },
     basemap: builtinBasemap(defaultBasemapPreset()),
     lockedMapView: null,
     engine: 'mercator',

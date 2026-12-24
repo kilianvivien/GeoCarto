@@ -44,6 +44,22 @@ function makeAnnotation(name: string): Annotation {
 
 const ids = () => useDocumentStore.getState().project.layers.map((l) => l.name);
 
+describe('documentStore — page resolution', () => {
+  const store = () => useDocumentStore.getState();
+  const frame = () => store().project.exportFrame;
+
+  it('follows the preset, survives a custom size, and is reset by a known aspect', () => {
+    store().setExportFramePreset('a4-landscape', { width: 1754, height: 1240 });
+    expect(frame().ppi).toBe(150);
+    store().setExportFrameSize({ width: 1240, height: 1754 });
+    expect(frame()).toMatchObject({ preset: 'custom', ppi: 150 });
+    store().setExportFramePpi(5000);
+    expect(frame().ppi).toBe(1200);
+    store().setExportFrame({ width: 1600, height: 1200 });
+    expect(frame()).toMatchObject({ preset: '4-3', ppi: 96 });
+  });
+});
+
 describe('documentStore', () => {
   beforeEach(() => {
     useDocumentStore.setState({

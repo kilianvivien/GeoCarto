@@ -27,7 +27,7 @@ import {
   resolvePointColor,
 } from '@/style/dataStyleEvaluate';
 import { LABEL_FONT_FAMILY, LABEL_HALO_COLOR, LABEL_HALO_RATIO, LABEL_LINE_HEIGHT, layerLabels } from '@/style/labels';
-import { ExportError, renderBasemapCanvas, type ExportResult } from './raster';
+import { ExportError, assertOutputSize, renderBasemapCanvas, type ExportResult } from './raster';
 import { translate } from '@/i18n/useLocale';
 
 export interface SvgExportOptions {
@@ -623,7 +623,7 @@ export async function exportSvg(
 ): Promise<ExportResult> {
   const frameW = project.exportFrame.width;
   const frameH = project.exportFrame.height;
-  if (frameW <= 0 || frameH <= 0) throw new ExportError(translate('errors.invalidDimensions'));
+  assertOutputSize(frameW, frameH);
 
   const { map, projection, containerSize } = useMapInstance.getState();
   const container = map?.getContainer();

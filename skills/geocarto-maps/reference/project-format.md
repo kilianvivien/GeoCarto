@@ -20,7 +20,8 @@ have no opinion about; GeoCarto completes it on open. Start from `examples/minim
 | --- | --- |
 | `viewport.bounds` | `[west, south, east, north]` in degrees. The map is fitted to it on open. **Use this.** |
 | `viewport.center`, `viewport.zoom` | An explicit camera instead of bounds. The visible extent then depends on the user's window. |
-| `exportFrame` | `{ "width": 1600, "height": 1200 }` — output size in pixels. Sets the map's aspect ratio. Default 1600 × 1200. |
+| `exportFrame` | `{ "width": 1600, "height": 1200 }` — output size in pixels. Sets the map's aspect ratio. Default 1600 × 1200. No side may exceed 16384 px once multiplied by `dpiScale`. |
+| `exportFrame.ppi` | Frame pixels per inch, 36–1200: a PDF page measures `width / ppi` inches. Use 150 with `1754 × 1240` for A4 landscape. Left out, known paper sizes get 150 and everything else 96. |
 | `basemap` | `{ "kind": "builtin", "preset": "editorial-light" }`. Presets: `editorial-light` (default), `editorial-dark`, `minimal-grey`, `print-bw`. Use `{ "kind": "empty" }` for no basemap. |
 
 Pad the bounds a little beyond the data, so shapes do not touch the frame edge.

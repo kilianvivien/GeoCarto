@@ -141,6 +141,38 @@ function locationColumns(table) {
   return place ? [place, ...parts] : [];
 }
 
+// src/export/pagePresets.ts
+var PRINT_PPI = 150;
+var SCREEN_PPI = 96;
+var PAGE_PRESETS = [
+  { key: "a4-portrait", label: "A4 (portrait)", width: 1240, height: 1754, ppi: PRINT_PPI, family: "print" },
+  { key: "a4-landscape", label: "A4 (landscape)", width: 1754, height: 1240, ppi: PRINT_PPI, family: "print" },
+  { key: "a3-portrait", label: "A3 (portrait)", width: 1754, height: 2480, ppi: PRINT_PPI, family: "print" },
+  { key: "a3-landscape", label: "A3 (landscape)", width: 2480, height: 1754, ppi: PRINT_PPI, family: "print" },
+  { key: "letter-portrait", label: "Letter (portrait)", width: 1275, height: 1650, ppi: PRINT_PPI, family: "print" },
+  { key: "letter-landscape", label: "Letter (landscape)", width: 1650, height: 1275, ppi: PRINT_PPI, family: "print" },
+  { key: "tabloid-landscape", label: "Tabloid (landscape)", width: 2550, height: 1650, ppi: PRINT_PPI, family: "print" },
+  { key: "16-9", label: "16:9 (1920\xD71080)", width: 1920, height: 1080, ppi: SCREEN_PPI, family: "screen" },
+  { key: "4-3", label: "4:3 (1600\xD71200)", width: 1600, height: 1200, ppi: SCREEN_PPI, family: "screen" },
+  { key: "square", label: "Square (1500\xD71500)", width: 1500, height: 1500, ppi: SCREEN_PPI, family: "screen" },
+  { key: "custom", label: "Custom", width: 0, height: 0, ppi: SCREEN_PPI, family: "custom" }
+];
+var PAGE_PRESET_BY_KEY = Object.fromEntries(
+  PAGE_PRESETS.map((preset) => [preset.key, preset])
+);
+
+// src/export/limits.ts
+var MAX_EXPORT_SIDE = 16384;
+var MAX_EXPORT_PIXELS = 128e6;
+var MIN_FRAME_PPI = 36;
+var MAX_FRAME_PPI = 1200;
+function outputSizeProblem(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) return { code: "invalid" };
+  if (Math.max(width, height) > MAX_EXPORT_SIDE) return { code: "side", limit: MAX_EXPORT_SIDE };
+  if (width * height > MAX_EXPORT_PIXELS) return { code: "pixels", limit: MAX_EXPORT_PIXELS };
+  return null;
+}
+
 // src/style/ramps.ts
 var COLOR_RAMPS = [
   {
@@ -493,6 +525,13 @@ function checkProject(value) {
     check.number(frame, "width", "exportFrame", 1, 1e5);
     check.number(frame, "height", "exportFrame", 1, 1e5);
     check.number(frame, "dpiScale", "exportFrame", 0.01, 100);
+    check.number(frame, "ppi", "exportFrame", MIN_FRAME_PPI, MAX_FRAME_PPI);
+    const { width = 1600, height = 1200, dpiScale = 1 } = frame;
+    if (isNumber(width) && isNumber(height) && isNumber(dpiScale)) {
+      const problem = outputSizeProblem(Math.round(width * dpiScale), Math.round(height * dpiScale));
+      if (problem?.code === "side") check.warn("exportFrame", `is too large to export: no side may exceed ${problem.limit} px (width or height \xD7 dpiScale)`);
+      if (problem?.code === "pixels") check.warn("exportFrame", `is too large to export: the image may not exceed ${problem.limit} pixels in total`);
+    }
   }
   const basemap = value.basemap;
   if (check.optional(basemap, isObject(basemap), "basemap", "an object")) {

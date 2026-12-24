@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { del, entries, get, set as idbSet } from 'idb-keyval';
 import type { CartoProject } from './cartoproj';
+import { migrateProject } from './serialize';
 import { useDocumentStore } from '@/state/documentStore';
 import { activeSessionId } from '@/state/sessionsStore';
 import { autosaveIntervalMs } from '@/state/preferencesStore';
@@ -34,7 +35,16 @@ export async function readAutosave(sessionId: string): Promise<AutosaveEntry | n
   if (!hasIndexedDb()) return null;
   try {
     const value = await get<AutosaveEntry>(keyFor(sessionId));
-    return value ?? null;
+    return value ? usableDraft(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Bring a draft up to date, or null when this version cannot read it. It stays in storage either way. */
+function usableDraft(entry: AutosaveEntry): AutosaveEntry | null {
+  try {
+    return { ...entry, project: migrateProject(entry.project) };
   } catch {
     return null;
   }
@@ -54,7 +64,10 @@ export async function readAllAutosaves(): Promise<AutosaveEntry[]> {
       .map(([, v]) => v);
     const legacy = await get<AutosaveEntry>(LEGACY_AUTOSAVE_KEY);
     if (legacy) sessionDrafts.push({ ...legacy, sessionId: null });
-    return sessionDrafts.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+    return sessionDrafts
+      .map(usableDraft)
+      .filter((entry) => entry !== null)
+      .sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
   } catch {
     return [];
   }
