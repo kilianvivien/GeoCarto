@@ -48,7 +48,7 @@ test('an authored project opens as a finished map', async ({ page }) => {
   expect(credit.y).toBeCloseTo(surface.height - 44 - 24, 0);
 
   await page.waitForTimeout(5000);
-  await page.screenshot({ path: '/private/tmp/claude-501/-Users-kilianvivien-Documents-GeoCarto/ed86d2e7-0dca-4dfc-8575-ed3740a1af9d/scratchpad/skill-example.png' });
+  await page.screenshot({ path: test.info().outputPath('skill-example.png') });
   assertNoErrors();
 });
 
