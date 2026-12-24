@@ -20,6 +20,7 @@ function stubMap(clientWidth = 1600, clientHeight = 1200): maplibregl.Map {
     getCenter: () => ({ lng: 0, lat: 0 }),
     getContainer: () => ({ clientWidth, clientHeight }) as HTMLElement,
     getBearing: () => 0,
+    getZoom: () => 3,
   } as unknown as maplibregl.Map;
 }
 
@@ -81,16 +82,17 @@ describe('exportSvg vector data layers', () => {
     expect(doc.querySelector('parsererror')).toBeNull();
     const group = doc.querySelector('#data-layers > g');
     expect(group?.getAttribute('id')).toBe('data-1-R-gions-2024');
-    expect(doc.querySelector('#data-layers')?.getAttribute('clip-path')).toBe('url(#gc-data-clip)');
+    expect(doc.querySelector('#data-layers')?.getAttribute('clip-path')).toMatch(/^url\(#gc-clip-/);
     const [polygon, point] = Array.from(group!.querySelectorAll('path'));
-    // Vertices and stroke widths are scaled from editor pixels to frame units.
-    expect(polygon.getAttribute('d')).toBe('M200,200L600,200L600,400Z');
+    // Drawn in editor pixels, enlarged once for the whole page.
+    expect(doc.querySelector('svg > g')?.getAttribute('transform')).toBe('scale(2)');
+    expect(polygon.getAttribute('d')).toBe('M100,100L300,100L300,200Z');
     expect(polygon.getAttribute('fill')).toBe('#34c759');
-    expect(polygon.getAttribute('stroke-width')).toBe('4');
-    expect(point.getAttribute('d')).toContain('M800,600');
+    expect(polygon.getAttribute('stroke-width')).toBe('2');
+    expect(point.getAttribute('d')).toContain('M400,300');
   });
 
-  it('writes every label as editable text above the geometry, scaled with the frame', async () => {
+  it('writes every label as editable text above the geometry', async () => {
     useMapInstance.setState({ map: stubMap(800, 600), projection: mercator });
     const layer = dataLayer();
     layer.data.features[0].properties = { nom: 'Zone & Co', taux: 12.5 };
@@ -107,7 +109,7 @@ describe('exportSvg vector data layers', () => {
     // Geometry first, labels after: text is never hidden under a fill.
     expect(doc.querySelector('#data-layers')?.lastElementChild?.getAttribute('id')).toBe('data-labels');
     const style = group!.firstElementChild!;
-    expect(style.getAttribute('font-size')).toBe('20');
+    expect(style.getAttribute('font-size')).toBe('10');
     expect(style.getAttribute('fill')).toBe('#112233');
     expect(style.getAttribute('paint-order')).toBe('stroke');
     const texts = Array.from(group!.querySelectorAll('text'));
@@ -117,8 +119,8 @@ describe('exportSvg vector data layers', () => {
     ]);
     // The point's label hangs below its (scaled) symbol rather than covering it.
     const pointSpan = texts[1].querySelector('tspan')!;
-    expect(pointSpan.getAttribute('x')).toBe('800');
-    expect(Number(pointSpan.getAttribute('y'))).toBeGreaterThan(600 + DEFAULT_GEOJSON_STYLE.pointRadius * 2);
+    expect(pointSpan.getAttribute('x')).toBe('400');
+    expect(Number(pointSpan.getAttribute('y'))).toBeGreaterThan(300 + DEFAULT_GEOJSON_STYLE.pointRadius);
   });
 
   it('leaves heatmap and hidden layers out of the vector output', async () => {
@@ -168,7 +170,7 @@ describe('exportSvg', () => {
     expect(doc.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1600 1200');
     // text annotation + title block title + scale bar label + "N" → multiple <text>.
     expect(doc.querySelectorAll('text').length).toBeGreaterThanOrEqual(4);
-    expect(doc.querySelector('rect')).not.toBeNull();
+    expect(doc.querySelectorAll('path').length).toBeGreaterThanOrEqual(3);
     // No basemap requested → no embedded raster image.
     expect(doc.querySelector('image')).toBeNull();
   });
@@ -195,11 +197,8 @@ describe('exportSvg', () => {
     rect.position = { x: 100, y: 100 };
     const result = await exportSvg(projectWith([rect]), { includeBasemap: false });
     const svg = await result.blob.text();
-    const transform = svg.match(/<g transform="translate\(([\d.]+),([\d.]+)\)/);
-    expect(transform).not.toBeNull();
-    const [, tx, ty] = transform!;
-    expect(Number(tx)).toBeCloseTo(160); // 100 * 1.6
-    expect(Number(ty)).toBeCloseTo(160); // uniform — NOT 100 * 2 = 200
+    expect(svg).toContain('<g transform="scale(1.6)">');
+    expect(svg).toContain(`<g id="${rect.id}" transform="translate(100,100)">`);
   });
 
   it('exports hatch fills as clipped vector strokes', async () => {
@@ -215,9 +214,9 @@ describe('exportSvg', () => {
     const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
 
     expect(doc.querySelector('parsererror')).toBeNull();
-    expect(doc.querySelector('clipPath[id^="gc-hatch-"] polygon')).not.toBeNull();
+    expect(doc.querySelector('clipPath path')).not.toBeNull();
     expect(
-      [...doc.querySelectorAll('g[clip-path] line')].some(
+      [...doc.querySelectorAll('g[clip-path] path')].some(
         (line) => line.getAttribute('stroke') === '#663300',
       ),
     ).toBe(true);
@@ -251,10 +250,10 @@ describe('exportSvg', () => {
     const svg = await result.blob.text();
     const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
 
-    // Uniform brush: a stroked polyline at the marker preset width (10 × 1.8).
-    const polyline = doc.querySelector('polyline[stroke-width="18"]');
-    expect(polyline).not.toBeNull();
-    expect(polyline?.getAttribute('opacity')).toBe('0.78');
+    // Uniform brush: a stroked line at the marker preset width (10 × 1.8).
+    const line = doc.querySelector('path[stroke-width="18"]');
+    expect(line).not.toBeNull();
+    expect(line?.getAttribute('opacity')).toBe('0.78');
 
     // Pressure stroke: a filled closed path, no stroke width at all.
     const path = [...doc.querySelectorAll('path')].find((el) => el.getAttribute('d')?.endsWith('Z'));

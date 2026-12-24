@@ -61,9 +61,10 @@ test('import CSV points, color them by category, label them, and export', async 
   const svg = Buffer.concat(chunks).toString('utf8');
 
   // Points carry their category color, and every label is exported as text.
-  // (Matched as point paths: the legend swatches reuse the same colors.)
-  expect(svg.match(/<path d="[^"]*" fill="#112233" stroke="#ffffff"/g)).toHaveLength(2);
-  expect(svg.match(/<path d="[^"]*" fill="#66c2a5" stroke="#ffffff"/g)).toHaveLength(2);
+  // (Only within the data layers: the legend draws the same symbols.)
+  const data = svg.slice(svg.indexOf('<g id="data-layers"'), svg.indexOf('<g id="data-labels"'));
+  expect(data.match(/<path d="[^"]*" fill="#112233" stroke="#ffffff"/g)).toHaveLength(2);
+  expect(data.match(/<path d="[^"]*" fill="#66c2a5" stroke="#ffffff"/g)).toHaveLength(2);
   expect(svg).toContain('<g id="data-labels"><g id="labels-1-sites">');
   for (const name of ['Louvre', 'Orsay', 'Versailles', 'Chambord', 'Pont du Gard']) {
     expect(svg).toContain(`>${name}</tspan>`);

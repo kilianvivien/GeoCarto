@@ -118,7 +118,7 @@ describe('exportPdf', () => {
     await exportPdf(project, { scale: 1, mode: 'vector' });
 
     expect(renderBasemapCanvas).not.toHaveBeenCalled();
-    expect(exportSvg).toHaveBeenCalledWith(expect.anything(), { includeBasemap: true, vectorData: true });
+    expect(exportSvg).toHaveBeenCalledWith(expect.anything(), { includeBasemap: true, vectorData: true, plainEffects: true });
   });
 
   it('bakes only the non-vector data layers into the Mercator basemap raster', async () => {
@@ -134,7 +134,7 @@ describe('exportPdf', () => {
 
     expect(splitDataLayers).toHaveBeenLastCalledWith(project, true, null);
     expect(renderBasemapCanvas).toHaveBeenCalledWith(project, 100, 100, []);
-    expect(exportSvg).toHaveBeenCalledWith(expect.anything(), { includeBasemap: false, vectorData: true });
+    expect(exportSvg).toHaveBeenCalledWith(expect.anything(), { includeBasemap: false, vectorData: true, plainEffects: true });
   });
 
   const presets = PAGE_PRESETS.filter((preset) => preset.key !== 'custom');

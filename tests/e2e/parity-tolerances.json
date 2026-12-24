@@ -1,23 +1,23 @@
 {
   "rectangle": {
     "png": 0,
-    "svg": 0.17,
-    "pdf": 0.17
+    "svg": 0,
+    "pdf": 0
   },
   "ellipse": {
     "png": 0,
-    "svg": 0.11,
-    "pdf": 0.11
+    "svg": 0,
+    "pdf": 0
   },
   "line": {
     "png": 0,
-    "svg": 0.77,
-    "pdf": 0.77
+    "svg": 0,
+    "pdf": 0
   },
   "arrow": {
     "png": 0,
-    "svg": 0.07,
-    "pdf": 0.07
+    "svg": 0,
+    "pdf": 0
   },
   "polygon": {
     "png": 0,
@@ -26,28 +26,28 @@
   },
   "brush": {
     "png": 0,
-    "svg": 0.12,
-    "pdf": 0.11
+    "svg": 0,
+    "pdf": 0
   },
   "pin": {
     "png": 0,
-    "svg": 0.27,
-    "pdf": 0.27
+    "svg": 0,
+    "pdf": 0
   },
   "pin-star": {
     "png": 0,
-    "svg": 0.64,
-    "pdf": 0.64
+    "svg": 0,
+    "pdf": 0
   },
   "pin-flag": {
     "png": 0,
-    "svg": 0.8,
-    "pdf": 0.8
+    "svg": 0,
+    "pdf": 0
   },
   "measurement": {
     "png": 0.07,
-    "svg": 0.44,
-    "pdf": 0.44
+    "svg": 0.07,
+    "pdf": 0.07
   },
   "image": {
     "png": 0,
@@ -56,8 +56,8 @@
   },
   "legend": {
     "png": 0.01,
-    "svg": 0.04,
-    "pdf": 0.04
+    "svg": 0.01,
+    "pdf": 0.01
   },
   "titleblock": {
     "png": 0.01,
@@ -66,8 +66,8 @@
   },
   "brush-highlighter": {
     "png": 0,
-    "svg": 0.1,
-    "pdf": 0.1
+    "svg": 0,
+    "pdf": 0
   },
   "scalebar": {
     "png": 0,
@@ -76,25 +76,70 @@
   },
   "northarrow": {
     "png": 0,
-    "svg": 0.01,
-    "pdf": 0.01
+    "svg": 0,
+    "pdf": 0
   },
   "areas": {
     "png": 0,
-    "svg": 0.09,
-    "pdf": 0.09
+    "svg": 0,
+    "pdf": 0
   },
   "text": {
     "png": 0.04,
-    "svg": 0.7,
-    "pdf": 0.7
+    "svg": 0.03,
+    "pdf": 0.04
   },
   "sourcecredit": {
     "png": 0.01,
-    "svg": 0.62,
-    "pdf": 0.63
+    "svg": 0.01,
+    "pdf": 0.01
   },
   "graticule": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "turned-shadow": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "faded-arrow": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "multiply": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0.24
+  },
+  "turned-image": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0.09
+  },
+  "faded-legend": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "turned-text": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "screen": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "faded-pin": {
+    "png": 0,
+    "svg": 0,
+    "pdf": 0
+  },
+  "halo-ellipse": {
     "png": 0,
     "svg": 0,
     "pdf": 0

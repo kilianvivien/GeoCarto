@@ -183,7 +183,9 @@ export const fr: Catalog = {
   'export.dataLayers': 'Couches de données',
   'export.vectorData': 'Exporter en tracés vectoriels modifiables',
   'export.svgNote':
-    'Les annotations, hachures, textes et habillages de carte sont exportés en vecteurs modifiables. Les effets (halos, modes de fusion) et glyphes détaillés des épingles sont aplatis.',
+    'Les annotations, hachures, textes et habillages de carte, effets compris, sont exportés en vecteurs modifiables.',
+  'export.pdfVectorNote':
+    'Les formes et les textes restent vectoriels. Les ombres et les formes transparentes avec contour sont enregistrées en images. Les modes de fusion ne sont pas conservés : choisissez Raster pour les garder.',
   'export.pdfMode': 'Type de PDF',
   'export.pdfModeVector': 'Vectoriel',
   'export.pdfModeRaster': 'Raster',

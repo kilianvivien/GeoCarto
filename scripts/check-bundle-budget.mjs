@@ -23,7 +23,7 @@ const STARTUP_KB = {
 
 /** Dynamic entry points, by manifest key. Anything unlisted gets DEFAULT_LAZY_KB. */
 const LAZY_KB = {
-  'src/export/raster.ts': 60,
+  raster: 60, // src/export/raster.ts and the page scene it shares with the SVG exporter
   'src/export/svg.ts': 80,
   'src/export/pdf.ts': 70,
   'src/export/html.ts': 90, // without the embedded runtime, budgeted below

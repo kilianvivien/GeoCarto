@@ -26,7 +26,7 @@ A visual-first cartography app — an open-canvas map editor for editorial and c
 ## Layout
 
 Source folders under `src/` mirror the app domains — `app`, `canvas`, `layers`,
-`tools`, `style`, `import`, `export`, `project`, `state`, `ui`, `basemap`.
+`tools`, `style`, `render`, `import`, `export`, `project`, `state`, `ui`, `basemap`.
 Empty domain folders carry a README describing their future role.
 
 The `@/` alias maps to `src/`.
@@ -35,6 +35,9 @@ The `@/` alias maps to `src/`.
 
 - The project document (`.cartoproj`) is the source of truth. MapLibre, Konva, and
   export code render from this model — they do not own independent state.
+- `src/render` is the only place that decides how annotations look: one builder per
+  kind makes a scene, and the editor and every export paint that scene. Never draw an
+  annotation anywhere else.
 - French lives in `src/i18n/fr.ts` and loads on demand; add every string to it and to
   `locales.ts`.
 - `tests/e2e/parity-tolerances.json` records how far each export strays from the editor,
@@ -46,7 +49,7 @@ The `@/` alias maps to `src/`.
   the platform differences (file dialogs, basemap fetch via the HTTP plugin).
 - The web build is an installable PWA used on iPads with touch + Apple Pencil.
   Canvas input goes through the unified pointer-event pipeline in
-  `src/canvas/AnnotationStage.tsx` (mouse acts on press; touch/pen act on tap,
+  `src/canvas/AnnotationStage.tsx` and `src/canvas/stage/` (mouse acts on press; touch/pen act on tap,
   with long-press context menus and palm rejection); two-finger workspace
   navigation lives in `src/canvas/touchGestures.ts` + `MapCanvas.tsx`; brush
   geometry (presets + Pencil pressure outlines) is shared by the editor and all

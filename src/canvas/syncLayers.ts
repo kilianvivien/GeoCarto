@@ -3,7 +3,7 @@ import type { Feature, FeatureCollection } from 'geojson';
 import type { CategoricalStyle, FeatureFillStyle, GeoJsonLayer } from '@/project/cartoproj';
 import type { SelectedFeature } from '@/state/documentStore';
 import { FEATURE_FILL_PROPERTY } from '@/layers/geojsonFeatureStyle';
-import { hatchTileImageData } from '@/style/annotationPatterns';
+import { hatchTileImageData } from '@/render/hatchTile';
 import { coerceNumber, scanAttribute } from '@/style/classify';
 import { sampleRamp } from '@/style/ramps';
 import { LABEL_HALO_COLOR, LABEL_HALO_RATIO, layerLabels, type LayerLabel } from '@/style/labels';

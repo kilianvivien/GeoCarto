@@ -188,7 +188,9 @@ export const en = {
   'export.dataLayers': 'Data layers',
   'export.vectorData': 'Export as editable vector paths',
   'export.svgNote':
-    'Annotations, hatch fills, text, and map furniture export as editable vectors. Effects (halos, blend modes) and detailed pin glyphs are flattened.',
+    'Annotations, hatch fills, text, map furniture, and their effects export as editable vectors.',
+  'export.pdfVectorNote':
+    'Shapes and text stay vectors. Shadows and see-through outlined shapes are saved as pictures. Blend modes are not kept: choose Raster to keep them.',
   'export.pdfMode': 'PDF type',
   'export.pdfModeVector': 'Vector',
   'export.pdfModeRaster': 'Raster',

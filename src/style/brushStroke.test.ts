@@ -3,7 +3,6 @@ import {
   brushOutlinePoints,
   hasPressureProfile,
   normalizePressure,
-  outlineToSvgPath,
 } from './brushStroke';
 
 function strokeWidthAt(outline: number[], x: number): number {
@@ -82,17 +81,5 @@ describe('brushOutlinePoints', () => {
 
     const halo = brushOutlinePoints(points, pressures, 10, 'round', 3);
     expect(strokeWidthAt(halo, 100)).toBeCloseTo(strokeWidthAt(round, 100) + 6, 0);
-  });
-});
-
-describe('outlineToSvgPath', () => {
-  it('builds a closed quadratic path from the outline', () => {
-    const path = outlineToSvgPath([0, 0, 10, 0, 10, 10, 0, 10]);
-    expect(path.startsWith('M0 0 Q')).toBe(true);
-    expect(path.endsWith('Z')).toBe(true);
-  });
-
-  it('returns an empty string for degenerate outlines', () => {
-    expect(outlineToSvgPath([0, 0, 1, 1])).toBe('');
   });
 });

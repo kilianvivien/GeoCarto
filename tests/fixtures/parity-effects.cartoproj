@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "mode": "editing",
+  "meta": {
+    "name": "parity-effects",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "viewport": {
+    "center": [
+      2.35,
+      48.85
+    ],
+    "zoom": 10,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "exportFrame": {
+    "width": 888,
+    "height": 666,
+    "ppi": 96,
+    "dpiScale": 1,
+    "margin": 0,
+    "background": "white",
+    "preset": "custom"
+  },
+  "basemap": {
+    "kind": "empty",
+    "name": "Empty",
+    "attribution": ""
+  },
+  "layers": [],
+  "annotations": [
+    {
+      "id": "turned-shadow",
+      "kind": "rectangle",
+      "name": "turned-shadow",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 130,
+        "y": 40
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fillColor": "#ffcc00",
+        "fillPattern": "diagonal",
+        "strokeColor": "#0f172a",
+        "strokeWidth": 3,
+        "haloColor": "#34c759",
+        "haloWidth": 4,
+        "shadowColor": "#000000",
+        "shadowBlur": 8,
+        "shadowOffsetX": 10,
+        "shadowOffsetY": 6
+      },
+      "width": 100,
+      "height": 90,
+      "cornerRadius": 12,
+      "rotation": 35,
+      "opacity": 0.6
+    },
+    {
+      "id": "faded-arrow",
+      "kind": "arrow",
+      "name": "faded-arrow",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 396,
+        "y": 140
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "strokeWidth": 10,
+        "strokeColor": "#af52de",
+        "shadowColor": "#000000",
+        "shadowBlur": 8,
+        "shadowOffsetX": 10,
+        "shadowOffsetY": 6,
+        "haloWidth": 4,
+        "haloColor": "#ffcc00",
+        "strokePattern": "solid"
+      },
+      "points": [
+        0,
+        0,
+        50,
+        -60,
+        105,
+        -80
+      ],
+      "opacity": 0.5,
+      "rotation": 10
+    },
+    {
+      "id": "multiply-under",
+      "kind": "ellipse",
+      "name": "multiply-under",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 702,
+        "y": 90
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fillColor": "#ffcc00",
+        "strokeWidth": 2,
+        "shadowColor": "#000000",
+        "shadowBlur": 0,
+        "shadowOffsetX": 0,
+        "shadowOffsetY": 0
+      },
+      "radiusX": 50,
+      "radiusY": 34,
+      "opacity": 1
+    },
+    {
+      "id": "multiply",
+      "kind": "polygon",
+      "name": "multiply",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 692,
+        "y": 50
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fillColor": "#5ac8fa",
+        "fillPattern": "diagonal",
+        "strokeWidth": 8,
+        "blendMode": "multiply",
+        "hatchColor": "#112233"
+      },
+      "points": [
+        0,
+        30,
+        50,
+        0,
+        100,
+        30,
+        80,
+        95,
+        20,
+        95
+      ],
+      "closed": true,
+      "rotation": 6
+    },
+    {
+      "id": "turned-image",
+      "kind": "image",
+      "name": "turned-image",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 130,
+        "y": 262
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "shadowColor": "#000000",
+        "shadowBlur": 8,
+        "shadowOffsetX": 10,
+        "shadowOffsetY": 6
+      },
+      "width": 80,
+      "height": 80,
+      "naturalWidth": 16,
+      "naturalHeight": 16,
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJUlEQVR4nGP4f4YBjhiq/sMRLnGGQaiBGEUo4oNQwyAM1pEYDwA4kKIQTKHmngAAAABJRU5ErkJggg==",
+      "rotation": 25,
+      "opacity": 0.7
+    },
+    {
+      "id": "faded-legend",
+      "kind": "legend",
+      "name": "faded-legend",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 336,
+        "y": 262
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "textSize": 12,
+        "fillColor": "#ffffff",
+        "strokeColor": "#c7c7cc",
+        "strokeWidth": 1,
+        "shadowColor": "#000000",
+        "shadowBlur": 8,
+        "shadowOffsetX": 10,
+        "shadowOffsetY": 6
+      },
+      "title": "Key",
+      "width": 134,
+      "entries": [
+        {
+          "label": "Hatched",
+          "swatchColor": "#ffcc00",
+          "visible": true,
+          "symbol": {
+            "kind": "fill",
+            "fillColor": "#ffcc00",
+            "fillPattern": "crosshatch",
+            "hatchColor": "#0f172a",
+            "hatchSpacing": 5
+          }
+        },
+        {
+          "label": "Route",
+          "swatchColor": "#007aff",
+          "visible": true,
+          "symbol": {
+            "kind": "line",
+            "strokeColor": "#007aff",
+            "strokeWidth": 3,
+            "strokePattern": "dashed"
+          }
+        },
+        {
+          "label": "Port",
+          "swatchColor": "#ff3b30",
+          "visible": true,
+          "symbol": {
+            "kind": "pin",
+            "pinColor": "#ff3b30",
+            "pinIcon": "star"
+          }
+        },
+        {
+          "label": "100 t",
+          "swatchColor": "#34c759",
+          "visible": true,
+          "symbol": {
+            "kind": "circle",
+            "color": "#34c759",
+            "radius": 8,
+            "maxRadius": 10
+          }
+        }
+      ],
+      "opacity": 0.6,
+      "rotation": -8
+    },
+    {
+      "id": "turned-text",
+      "kind": "titleblock",
+      "name": "turned-text",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 652,
+        "y": 342
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "textSize": 16
+      },
+      "title": "Harvest",
+      "subtitle": "Wheat, 2025",
+      "width": 134,
+      "rotation": -30,
+      "opacity": 0.8
+    },
+    {
+      "id": "screen-under",
+      "kind": "rectangle",
+      "name": "screen-under",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 60,
+        "y": 494
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fillColor": "#333366",
+        "fillPattern": "none",
+        "strokeColor": "#0f172a",
+        "strokeWidth": 3,
+        "haloColor": "#34c759",
+        "haloWidth": 0
+      },
+      "width": 100,
+      "height": 90,
+      "cornerRadius": 12
+    },
+    {
+      "id": "screen",
+      "kind": "line",
+      "name": "screen",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 60,
+        "y": 524
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "strokeWidth": 5,
+        "strokeColor": "#ff3b30",
+        "brushPreset": "highlighter",
+        "blendMode": "screen"
+      },
+      "lineRole": "brush",
+      "points": [
+        0,
+        0,
+        30,
+        30,
+        60,
+        5,
+        110,
+        25
+      ]
+    },
+    {
+      "id": "faded-pin",
+      "kind": "pin",
+      "name": "faded-pin",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 366,
+        "y": 534
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "pinColor": "#ff3b30",
+        "pinIcon": "dot",
+        "textSize": 16
+      },
+      "label": "Depot",
+      "size": 60,
+      "opacity": 0.4
+    },
+    {
+      "id": "halo-ellipse",
+      "kind": "ellipse",
+      "name": "halo-ellipse",
+      "anchorMode": "canvas",
+      "position": {
+        "x": 722,
+        "y": 544
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fillColor": "#ff9500",
+        "strokeWidth": 2,
+        "shadowColor": "#000000",
+        "shadowBlur": 8,
+        "shadowOffsetX": 10,
+        "shadowOffsetY": 6,
+        "haloWidth": 8,
+        "haloColor": "#34c759"
+      },
+      "radiusX": 50,
+      "radiusY": 34,
+      "opacity": 0.5,
+      "rotation": 20
+    }
+  ]
+}

@@ -182,5 +182,5 @@ test('SVG export draws data layers as vector paths above the basemap raster', as
   const svg = Buffer.concat(chunks).toString('utf8');
   // Tile basemap stays a raster underlay; the imported layer is real geometry.
   expect(svg).toContain('<image');
-  expect(svg).toMatch(/<g id="data-layers" clip-path="url\(#gc-data-clip\)"><g id="data-1-[^"]*"><path d="M/);
+  expect(svg).toMatch(/<g id="data-layers" clip-path="url\(#gc-clip-data-layers-\d+\)"><g id="data-1-[^"]*"><path d="M/);
 });

@@ -104,7 +104,7 @@ async function renderVectorPdf(
     ...project,
     exportFrame: { ...project.exportFrame, background: 'transparent' },
   };
-  const svgResult = await exportSvg(overlayProject, { includeBasemap: project.engine === 'projected', vectorData });
+  const svgResult = await exportSvg(overlayProject, { includeBasemap: project.engine === 'projected', vectorData, plainEffects: true });
   const svgString = await svgResult.blob.text();
   const parsed = new DOMParser().parseFromString(svgString, 'image/svg+xml');
   if (parsed.querySelector('parsererror')) {

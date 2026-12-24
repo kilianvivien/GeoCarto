@@ -11,10 +11,9 @@ import { FRAME, compareCells, editorView, exportBytes, rasterize, type Cell, typ
  *
  * `parity-tolerances.json` holds how far each output strays from the editor
  * today, as a share of the object's pixels. The numbers are a ratchet: lower
- * them as the shared renderer (M37) takes over a kind, never raise one to get a
- * change through. Known gaps behind the large ones: SVG and PDF draw no halo or
- * shadow, flatten most pin icons to a dot, do not wrap text, do not smooth
- * lines, and leave hatches off data layers.
+ * them when a renderer gets closer, never raise one to get a
+ * change through. Known gaps behind the large ones: PDF pages have no blend
+ * modes, and PDF readers do not smooth the tiny picture of the fixture.
  *
  * `UPDATE_PARITY=1 npx playwright test renderer-parity --workers=1` rewrites the
  * file with the measured values; add `--update-snapshots=all` for the pixel
@@ -102,6 +101,15 @@ test('every annotation kind matches the editor in PNG, SVG, and PDF', async ({ p
   }
   await checkAgainstEditor(page, outputs, CELLS.filter((cell) => cell !== comment));
   checkBaselines(outputs, 'parity');
+});
+
+test('turned, faded, shadowed, and blended objects match the editor', async ({ page }) => {
+  test.setTimeout(60_000);
+  const outputs = await renderAll(page, 'parity-effects.cartoproj');
+  const ids = ['turned-shadow', 'faded-arrow', 'multiply', 'turned-image', 'faded-legend', 'turned-text', 'screen', 'faded-pin', 'halo-ellipse'];
+  const cells = ids.map((id, index) => ({ id, x: (index % 3) * 296, y: Math.floor(index / 3) * 222, width: 296, height: 222 }));
+  await checkAgainstEditor(page, outputs, cells);
+  checkBaselines(outputs, 'parity-effects');
 });
 
 test('a graticule on a projected page matches the editor in PNG, SVG, and PDF', async ({ page }) => {

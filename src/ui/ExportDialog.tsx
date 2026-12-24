@@ -227,6 +227,12 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
           </>
         )}
 
+        {format === 'pdf' && pdfMode === 'vector' && (
+          <div className="mt-3 rounded-[8px] border border-[var(--divider)] bg-[var(--glass-thin)] px-3 py-2 text-[11.5px] text-[var(--text-2)]">
+            {t('export.pdfVectorNote')}
+          </div>
+        )}
+
         {/* Projected documents always export data as vectors, so the choice only exists on Mercator. */}
         {project.engine !== 'projected' && (format === 'svg' || (format === 'pdf' && pdfMode === 'vector')) && (
           <Field label={t('export.dataLayers')}>

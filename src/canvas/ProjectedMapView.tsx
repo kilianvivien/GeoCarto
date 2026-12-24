@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { geoPath } from 'd3-geo';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeoJsonLayer, ProjectionConfig } from '@/project/cartoproj';
 import { useDocumentStore } from '@/state/documentStore';
@@ -7,7 +6,9 @@ import { buildD3Projection } from '@/projection/projections';
 import { createD3CanvasProjection } from '@/projection/canvasProjectionAdapter';
 import { loadNaturalEarthCountries, loadNaturalEarthLand } from '@/basemap/naturalEarthOutlines';
 import { hintHistoryLabel } from '@/state/historyStore';
-import { drawProjectedScene } from './projectedRender';
+import { fitProjectionConfig } from '@/projection/fitToFrame';
+import { drawNode } from '@/render/canvasBackend';
+import { projectedPageNodes } from '@/render/dataLayers';
 import { useMapInstance } from './mapInstance';
 
 /**
@@ -66,23 +67,12 @@ export function ProjectedMapView() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    // `config.scale`/`config.center` are fitted to `exportFrame` pixel space
-    // (see `fitProjectionToFrame`), but this canvas is sized to the live CSS
-    // container, which is a scaled-down/up view of that same frame (see
-    // `containFrame` in MapCanvas.tsx) — rescale here the same way
-    // `renderProjectedBasemapCanvas` does for export, or the map renders
-    // off-center/clipped whenever the container isn't exactly frame-sized.
-    const frameWidth = frameWidthRef.current;
-    const scaleFactor = frameWidth > 0 ? width / frameWidth : 1;
-    const scaledConfig: ProjectionConfig = {
-      ...config,
-      scale: config.scale * scaleFactor,
-      center: [config.center[0] * scaleFactor, config.center[1] * scaleFactor],
-    };
-    const d3proj = buildD3Projection(scaledConfig);
+    // The projection is fitted to the export frame, and this canvas shows that
+    // same frame at another size (see `containFrame` in MapCanvas.tsx).
+    const d3proj = buildD3Projection(fitProjectionConfig(config, frameWidthRef.current, width));
     useMapInstance.getState().setProjection(createD3CanvasProjection(d3proj));
-    const path = geoPath(d3proj, ctx);
-    drawProjectedScene(ctx, path, landRef.current, layersRef.current, 0.75, countriesRef.current);
+    const outlines = { land: landRef.current, countries: countriesRef.current };
+    for (const node of projectedPageNodes(d3proj, outlines, layersRef.current)) drawNode(ctx, node);
   }, []);
 
   const scheduleRedraw = useCallback(() => {

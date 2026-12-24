@@ -1,19 +1,16 @@
 import * as maplibregl from 'maplibre-gl';
 import '@/basemap/maplibreWorker';
-import { geoPath } from 'd3-geo';
 import { basename, isTauri } from '@/app/platform';
 import { translate } from '@/i18n/useLocale';
 import { buildBasemapStyle } from '@/basemap/basemapStyle';
 import { syncLayersToMap } from '@/canvas/syncLayers';
 import { useMapInstance } from '@/canvas/mapInstance';
-import { createMercatorProjection } from '@/canvas/canvasProjection';
-import { drawProjectedScene } from '@/canvas/projectedRender';
-import { buildD3Projection } from '@/projection/projections';
-import { loadNaturalEarthCountries, loadNaturalEarthLand } from '@/basemap/naturalEarthOutlines';
 import type { CartoProject, GeoJsonLayer, PageBackground } from '@/project/cartoproj';
 import { outputSizeProblem } from './limits';
 import { sizeProblemMessage } from './sizeMessages';
-import { renderAnnotationsToCanvas } from './renderAnnotations';
+import { drawNode } from '@/render/canvasBackend';
+import type { SceneNode } from '@/render/scene';
+import { annotationsNode, currentPageView, preparePictures, projectedNodes } from './pageScene';
 
 export type ExportFormat = 'png' | 'jpeg';
 export type ExportBackground = PageBackground;
@@ -64,7 +61,7 @@ async function renderMapCanvas(
   outW: number,
   outH: number,
   layers: GeoJsonLayer[] = project.layers,
-): Promise<{ basemapCanvas: HTMLCanvasElement; mapAnchoredAnnotations: HTMLCanvasElement }> {
+): Promise<HTMLCanvasElement> {
   const liveMap = useMapInstance.getState().map;
   if (!liveMap) throw new ExportError(translate('errors.mapNotReady'));
   const liveContainer = liveMap.getContainer();
@@ -126,18 +123,8 @@ async function renderMapCanvas(
     if (!ctx) throw new ExportError(translate('errors.no2dContext'));
     ctx.drawImage(sourceCanvas, 0, 0, outW, outH);
 
-    const mapAnchoredAnnotations = renderAnnotationsToCanvas({
-      width: outW,
-      height: outH,
-      annotations: project.annotations.filter((annotation) => annotation.anchorMode === 'map'),
-      map,
-      projection: createMercatorProjection(map),
-      frameOffset: { x: 0, y: 0 },
-      scale: outW / renderW,
-    });
-
     map.remove();
-    return { basemapCanvas: out, mapAnchoredAnnotations };
+    return out;
   } finally {
     offscreen.remove();
   }
@@ -178,36 +165,6 @@ async function renderStaticBasemapCanvas(
   return canvas;
 }
 
-/**
- * Render a projected-engine document's land outlines + GeoJSON layers directly
- * at output resolution via `d3.geoPath` — there's no tile/raster basemap to
- * upscale (unlike Mercator's `renderMapCanvas`), so the projection is simply
- * built with a scale/center multiplied to the target pixel size.
- */
-async function renderProjectedBasemapCanvas(
-  project: CartoProject,
-  outW: number,
-  outH: number,
-): Promise<HTMLCanvasElement> {
-  const config = project.projection;
-  if (!config) throw new ExportError(translate('errors.mapNotReady'));
-  const scaleFactor = outW / project.exportFrame.width;
-  const d3proj = buildD3Projection({
-    ...config,
-    scale: config.scale * scaleFactor,
-    center: [config.center[0] * scaleFactor, config.center[1] * scaleFactor],
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = outW;
-  canvas.height = outH;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new ExportError(translate('errors.no2dContext'));
-  const path = geoPath(d3proj, ctx);
-  const [land, countries] = await Promise.all([loadNaturalEarthLand(), loadNaturalEarthCountries()]);
-  drawProjectedScene(ctx, path, land, project.layers, 0.75 * scaleFactor, countries, scaleFactor);
-  return canvas;
-}
-
 export interface ExportResult {
   blob: Blob;
   fileName: string;
@@ -217,8 +174,9 @@ export interface ExportResult {
 
 /**
  * Render just the basemap (with imported GeoJSON baked in via the offscreen map,
- * or the fitted static image) to a canvas at the requested size. Shared by the
- * SVG exporter, which embeds this as a raster `<image>` beneath vector annotations.
+ * or the fitted static image) to a canvas at the requested size. The vector
+ * exporters place it beneath their paths. Projected pages have no basemap to
+ * render: they are drawn from the scene in `pageScene.ts`.
  * `layers` narrows which data layers get baked in — the vector exporters pass
  * only the ones they cannot draw as paths (Mercator engine only).
  */
@@ -229,10 +187,8 @@ export async function renderBasemapCanvas(
   layers: GeoJsonLayer[] = project.layers,
 ): Promise<HTMLCanvasElement> {
   assertOutputSize(outW, outH);
-  if (project.engine === 'projected') return renderProjectedBasemapCanvas(project, outW, outH);
   if (project.basemap.kind === 'static') return renderStaticBasemapCanvas(project, outW, outH);
-  const { basemapCanvas } = await renderMapCanvas(project, outW, outH, layers);
-  return basemapCanvas;
+  return renderMapCanvas(project, outW, outH, layers);
 }
 
 export function effectiveExportSize(project: CartoProject, scale: number): { width: number; height: number } {
@@ -265,40 +221,31 @@ export async function exportRaster(project: CartoProject, options: ExportOptions
 
   fillBackground(ctx, outW, outH, options.format === 'jpeg' ? 'white' : options.background);
 
-  const mapCanvases =
-    project.engine === 'projected'
-      ? { basemapCanvas: await renderProjectedBasemapCanvas(project, outW, outH), mapAnchoredAnnotations: null }
-      : project.basemap.kind === 'static'
-        ? {
-            basemapCanvas: await renderStaticBasemapCanvas(project, outW, outH),
-            mapAnchoredAnnotations: null,
-          }
-        : await renderMapCanvas(project, outW, outH);
-  const { basemapCanvas } = mapCanvases;
-  ctx.drawImage(basemapCanvas, 0, 0, outW, outH);
-  if (mapCanvases.mapAnchoredAnnotations) ctx.drawImage(mapCanvases.mapAnchoredAnnotations, 0, 0);
+  const view = currentPageView(project);
+  if (!view) throw new ExportError(translate('errors.mapNotReady'));
+  const scale = outW / view.width;
+  const draw = (context: CanvasRenderingContext2D, nodes: SceneNode[]) =>
+    drawNode(context, { kind: 'group', scale, children: nodes });
 
-  // Canvas-pinned annotations from the live editor stage, scaled to output coordinates.
-  // Projected-engine documents have no separate high-res offscreen map step (like
-  // Mercator's renderMapCanvas), so ALL annotations — geo- and canvas-anchored —
-  // are positioned from the live projection here, same as the static-basemap path.
-  const { map: liveMap, projection: liveProjection, containerSize: liveContainerSize } = useMapInstance.getState();
-  const liveContainer = liveMap?.getContainer();
-  const liveWidth = liveContainer?.clientWidth ?? liveContainerSize?.width;
-  if (liveWidth) {
-    const annotationCanvas = renderAnnotationsToCanvas({
-      width: outW,
-      height: outH,
-      annotations: project.annotations.filter(
-        (annotation) =>
-          project.engine === 'projected' || project.basemap.kind === 'static' || annotation.anchorMode !== 'map',
-      ),
-      map: liveMap,
-      projection: liveProjection,
-      frameOffset: { x: 0, y: 0 },
-      scale: outW / liveWidth,
-    });
-    ctx.drawImage(annotationCanvas, 0, 0);
+  if (project.engine === 'projected') draw(ctx, await projectedNodes(project, view, scale));
+  else ctx.drawImage(await renderBasemapCanvas(project, outW, outH), 0, 0);
+
+  const annotations = annotationsNode(project.annotations, view);
+  const release = await preparePictures(project.annotations);
+  try {
+    // Blend modes mix annotations with each other, not with the map, as in the
+    // editor. That takes a canvas of their own, which others can do without.
+    const layer = annotations.isolate ? document.createElement('canvas') : target;
+    if (layer !== target) {
+      layer.width = outW;
+      layer.height = outH;
+    }
+    const layerContext = layer.getContext('2d');
+    if (!layerContext) throw new ExportError(translate('errors.no2dContext'));
+    draw(layerContext, [annotations]);
+    if (layer !== target) ctx.drawImage(layer, 0, 0);
+  } finally {
+    release();
   }
 
   const mime = options.format === 'png' ? 'image/png' : 'image/jpeg';
