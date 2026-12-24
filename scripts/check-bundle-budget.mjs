@@ -1,138 +1,112 @@
 #!/usr/bin/env node
-// Bundle-budget gate for CI (PHASE2 M7). Reads `dist/` after `vite build` and
-// fails when any tracked chunk grows past its budget. The budget is generous
-// — the goal is to catch unintended bloat (a dep added without thought), not
-// to police every kilobyte.
+// Bundle-budget gate for CI. Reads `dist/` after `vite build`, follows the real
+// chunk graph in Vite's manifest, and checks three separate budgets:
+//
+//   1. startup      — everything the browser fetches before the app is usable;
+//   2. lazy features — what each on-demand feature adds on top of startup;
+//   3. HTML runtime — the libraries embedded verbatim in exported HTML maps.
+//
+// Budgets are uncompressed KB. Raising one is a deliberate commit with a reason,
+// never drive-by.
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
-const DIST = resolve(process.cwd(), 'dist/assets');
+const DIST = resolve(process.cwd(), 'dist');
 
-// Budgets are uncompressed bytes — these match Vite's chunkSizeWarningLimit
-// granularity. Bumping a budget should always be a deliberate commit, never
-// drive-by.
-const BUDGETS = {
-  // The initial shell chunk; must stay tight to hit PRD §7 cold start.
-  // Raised from 350 KB in 0.4.0: the gate used to measure an arbitrary
-  // `index-*` chunk instead of the real entry, which had already grown past it.
-  index: 450 * 1024,
-  // Renderer chunks fetched after first paint or on demand.
-  react: 250 * 1024,
-  maplibre: 1_400 * 1024,
-  // MapLibre 6 ships its tile worker as a separate file (it used to be inlined
-  // in the `maplibre` chunk as a Blob); fetched in parallel with the renderer.
-  worker: 600 * 1024,
-  konva: 600 * 1024,
-  pmtiles: 200 * 1024,
-  // Export path — pulled lazily on click. Itself just the wrapper; maplibre
-  // is reused from its own chunk.
-  raster: 30 * 1024,
-  // Feature 3 (editorial projections): d3-geo + d3-geo-projection + topojson-client,
-  // lazy — only loaded when a projected-engine document mounts ProjectedMapView or
-  // exports. The 110m land TopoJSON itself is a separate `?url`-fetched asset, not
-  // part of this JS chunk, so it doesn't count against the JS budget at all.
-  projection: 60 * 1024,
-  // Embedded verbatim into exported HTML files. This chunk is fetched only
-  // when the user chooses HTML export and is excluded from the app-load total.
-  // MapLibre 6 needs its module and its worker embedded, hence the larger size.
-  htmlRuntime: 1_800 * 1024,
-  // CSS — Tailwind + custom tokens.
-  css: 200 * 1024,
+const STARTUP_KB = {
+  // The app's own code. The 0.5.0 gate is 430 KB; keep features out of it.
+  entry: 430,
+  // Entry + static imports (React, MapLibre, Konva, PMTiles), its worker, and CSS.
+  total: 2_800,
 };
 
-// 3.85 MB total JS/CSS allowance. Raised from 3.7 MB for Feature 3 (editorial
-// projections, ~25 KB gzip-able JS in the lazy `naturalEarthOutlines` chunk)
-// and Feature 4 (svg2pdf.js, lazy inside the existing PDF export chunk). Both
-// additions are lazy-loaded on demand, so the initial `index` shell is unaffected.
-//
-// 4.8 MB for 0.4.0: MapLibre 6's separate worker (+~495 KB) and deck.gl 9.4,
-// whose lazy heatmap chunk now bundles luma.gl's WebGPU backend (+~190 KB).
-const TOTAL_BUDGET = 4.8 * 1024 * 1024;
+/** Dynamic entry points, by manifest key. Anything unlisted gets DEFAULT_LAZY_KB. */
+const LAZY_KB = {
+  'src/export/raster.ts': 60,
+  'src/export/svg.ts': 80,
+  'src/export/pdf.ts': 70,
+  'src/export/html.ts': 90, // without the embedded runtime, budgeted below
+  'src/tools/vectorEditor.ts': 220,
+  'src/canvas/ProjectedMapView.tsx': 50,
+  'node_modules/jspdf/dist/jspdf.es.min.js': 400,
+  'node_modules/svg2pdf.js/dist/svg2pdf.es.min.js': 480, // includes jsPDF
+  'node_modules/shpjs/lib/index.js': 160,
+  deck: 850, // deck.gl, for heatmaps
+  importWorker: 300, // the worker and the decoders it loads
+};
+const DEFAULT_LAZY_KB = 50;
 
-function pickChunk(files, prefix, extension) {
-  return files.find((f) => f.startsWith(prefix) && f.endsWith(extension));
-}
+const HTML_RUNTIME_KB = 1_800;
 
-function pickByPattern(files, pattern, extension) {
-  return files.find((f) => pattern.test(f) && f.endsWith(extension));
-}
-
-let files;
+let manifest;
+let assets;
 try {
-  files = readdirSync(DIST);
+  manifest = JSON.parse(readFileSync(join(DIST, '.vite/manifest.json'), 'utf8'));
+  assets = readdirSync(join(DIST, 'assets')).map((name) => `assets/${name}`);
 } catch {
-  console.error(`Could not read ${DIST}. Run \`npm run build\` first.`);
+  console.error(`Could not read the build in ${DIST}. Run \`npm run build\` first.`);
   process.exit(1);
 }
 
-// Several lazy chunks are also named `index-*`, so the shell is identified by
-// the entry script that index.html actually loads.
-function pickEntryChunk() {
-  const html = readFileSync(resolve(DIST, '../index.html'), 'utf8');
-  const entry = html.match(/<script[^>]+type="module"[^>]+src="\/assets\/([^"]+)"/)?.[1];
-  return entry && files.includes(entry) ? entry : pickByPattern(files, /^index-/, '.js');
+const isCode = (file) => /\.(js|css)$/.test(file);
+const kb = (files) => [...files].filter(isCode).reduce((sum, file) => sum + statSync(join(DIST, file)).size, 0) / 1024;
+
+/** Files fetched when `key` loads: its chunk, static imports, and their CSS. */
+function closure(key, seen = new Set()) {
+  if (seen.has(key)) return new Set();
+  seen.add(key);
+  const chunk = manifest[key];
+  const files = new Set([chunk.file, ...(chunk.css ?? [])]);
+  for (const dependency of chunk.imports ?? []) for (const file of closure(dependency, seen)) files.add(file);
+  return files;
 }
 
-const matches = {
-  index: pickEntryChunk(),
-  react: pickByPattern(files, /^react-/, '.js'),
-  maplibre: pickByPattern(files, /^maplibre-(?!gl-worker)/, '.js'),
-  worker: pickByPattern(files, /^maplibre-gl-worker-/, '.js'),
-  konva: pickByPattern(files, /^konva-/, '.js'),
-  pmtiles: pickByPattern(files, /^pmtiles-/, '.js'),
-  raster: pickByPattern(files, /^raster-/, '.js'),
-  projection: pickByPattern(files, /^naturalEarthOutlines-/, '.js'),
-  htmlRuntime: pickByPattern(files, /^html-runtime-/, '.js'),
-  css: pickByPattern(files, /^index-/, '.css'),
-};
+const matching = (pattern) => assets.filter((file) => pattern.test(file));
+const htmlRuntime = new Set(matching(/\/html-runtime-.*\.js$/));
 
-const results = [];
-let failed = false;
-let total = 0;
+const startup = closure('index.html');
+for (const file of matching(/\/maplibre-gl-worker-.*\.js$/)) startup.add(file);
 
-for (const [name, file] of Object.entries(matches)) {
-  const budget = BUDGETS[name];
-  if (!file) {
-    results.push({ name, file: '(missing)', size: 0, budget, ok: true });
-    continue;
+const rows = [];
+const check = (group, name, size, budget) => rows.push({ group, name, size, budget, ok: size <= budget });
+
+check('startup', 'entry chunk', kb([manifest['index.html'].file]), STARTUP_KB.entry);
+check('startup', 'total', kb(startup), STARTUP_KB.total);
+
+const accounted = new Set([...startup, ...htmlRuntime]);
+// Vendor chunks are keyed by hashed file name: `_deck-i_tNN8O5.js` reads as `deck`.
+const nameOf = (key) => key.replace(/^_(.+)-[\w-]{8}\.js$/, '$1');
+const lazyKeys = Object.keys(manifest).filter((key) => manifest[key].isDynamicEntry);
+for (const key of lazyKeys) {
+  const added = [...closure(key)].filter((file) => !startup.has(file) && !htmlRuntime.has(file));
+  for (const file of added) accounted.add(file);
+  const size = kb(added);
+  const name = nameOf(key);
+  if (size >= 5 || LAZY_KB[name]) check('lazy', name, size, LAZY_KB[name] ?? DEFAULT_LAZY_KB);
+}
+
+// Chunks the manifest does not list: the import worker and its own decoders.
+const workerFiles = assets.filter((file) => isCode(file) && !accounted.has(file));
+check('lazy', 'importWorker', kb(workerFiles), LAZY_KB.importWorker);
+
+check('html', 'embedded runtime', kb(htmlRuntime), HTML_RUNTIME_KB);
+
+for (const required of Object.keys(LAZY_KB)) {
+  if (!rows.some((row) => row.name === required)) {
+    rows.push({ group: 'lazy', name: `${required} (budgeted, not found as a lazy chunk)`, size: 0, budget: 0, ok: false });
   }
-  const size = statSync(resolve(DIST, file)).size;
-  if (name !== 'htmlRuntime') total += size;
-  const ok = size <= budget;
-  if (!ok) failed = true;
-  results.push({ name, file, size, budget, ok });
 }
 
-// Tally any JS/CSS not covered above (catches accidental new chunks).
-for (const file of files) {
-  if (!file.endsWith('.js') && !file.endsWith('.css')) continue;
-  if (Object.values(matches).includes(file)) continue;
-  const size = statSync(resolve(DIST, file)).size;
-  total += size;
-  results.push({ name: 'other', file, size, budget: null, ok: true });
+const fmt = (n) => `${n.toFixed(1)} KB`.padStart(12);
+console.log(`${'group'.padEnd(9)}${'chunk'.padEnd(66)}${'size'.padStart(12)}${'budget'.padStart(12)}`);
+for (const { group, name, size, budget, ok } of rows) {
+  console.log(`${group.padEnd(9)}${name.padEnd(66)}${fmt(size)}${fmt(budget)}  ${ok ? '✓' : '✗'}`);
 }
+console.log(`\nStartup files: ${[...startup].map((file) => file.replace('assets/', '')).join(', ')}`);
 
-const fmt = (n) => `${(n / 1024).toFixed(1)} KB`;
-const pad = (s, n) => s.padEnd(n);
-
-console.log(pad('chunk', 12), pad('file', 36), pad('size', 12), pad('budget', 12), 'ok');
-for (const r of results) {
-  console.log(
-    pad(r.name, 12),
-    pad(r.file, 36),
-    pad(fmt(r.size), 12),
-    pad(r.budget ? fmt(r.budget) : '-', 12),
-    r.ok ? '✓' : '✗',
-  );
-}
-console.log(`\nTotal JS+CSS: ${fmt(total)} / budget ${fmt(TOTAL_BUDGET)}`);
-if (total > TOTAL_BUDGET) {
-  console.error('Total bundle size exceeds the budget.');
-  failed = true;
-}
-if (failed) {
-  console.error('\nBundle budget check FAILED. Adjust the budget intentionally or split further.');
+if (rows.some((row) => !row.ok)) {
+  console.error('\nBundle budget check FAILED. Split the code further or adjust the budget intentionally.');
   process.exit(1);
 }
 console.log('Bundle budget OK.');

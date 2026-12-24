@@ -1,15 +1,46 @@
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath, URL } from 'node:url';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { webCsp } from './src/app/csp';
 
 const { version } = createRequire(import.meta.url)('./package.json') as { version: string };
+
+/**
+ * Enforce the Content Security Policy in the built page itself, so it applies
+ * on any static host. Skipped for desktop bundles, where Tauri applies the
+ * policy from tauri.conf.json, and in dev, where Vite injects inline scripts.
+ */
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'geocarto-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (process.env.TAURI_ENV_PLATFORM) return html;
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+          ([, code]) => `sha256-${createHash('sha256').update(code).digest('base64')}`,
+        );
+        // Right after the charset: a policy only governs what follows it.
+        return html.replace(
+          /<meta charset="UTF-8" \/>/i,
+          (charset) => `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${webCsp(hashes)}" />`,
+        );
+      },
+    },
+  };
+}
+
+const unusedJspdfModule = fileURLToPath(new URL('./src/export/unusedJspdfModule.ts', import.meta.url));
 
 export default defineConfig({
   // Single version source for both web and desktop builds; surfaced in the status bar.
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
   server: {
     proxy: {
       '/__geocarto_basemap/v4.pmtiles': {
@@ -25,9 +56,14 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      html2canvas: unusedJspdfModule,
+      canvg: unusedJspdfModule,
+      dompurify: unusedJspdfModule,
     },
   },
   build: {
+    // Read by scripts/check-bundle-budget.mjs to follow real chunk dependencies.
+    manifest: true,
     // Bundle budget is enforced separately by scripts/check-bundle-budget.mjs;
     // raising this just silences the rollup warning since our split chunks
     // (maplibre, konva) are intentionally large and downloaded in parallel.
@@ -39,6 +75,9 @@ export default defineConfig({
         // parallel. M7 bundle hardening — keeps cold start headroom for the
         // PRD §7 < 2 s target.
         manualChunks(id) {
+          // Shared virtual helpers: left to Rollup they land in an arbitrary vendor
+          // chunk (deck.gl's, once), which then loads at startup just for them.
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'react';
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('?raw') && (id.includes('/maplibre-gl/') || id.includes('/pmtiles/'))) {
             return 'html-runtime';
